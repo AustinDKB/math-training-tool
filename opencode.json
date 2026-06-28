@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "default": {
+      "instructions": "Read agents.md for all project context, coding conventions, and logbook instructions before making any changes. The project is a FastAPI + Vanilla JS math training tool. Key rule: add a logbook entry to logbook.html for every non-trivial change."
+    }
+  },
+  "command": {
+    "bugs": "python3 watch_bugs.py --dump"
+  }
+}

@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Training Tool</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/daisyui.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/themes.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4/dist/index.global.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .katex { font-size: 1.1em; }
+    .sidebar-item { transition: background 0.1s; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col bg-base-100 text-base-content">
+
+  <!-- Navbar -->
+  <div class="navbar bg-white border-b border-base-200 px-4 min-h-12 shrink-0 z-40">
+    <div class="navbar-start items-center gap-2">
+      <div class="w-6 h-6 rounded bg-primary flex items-center justify-center text-primary-content text-xs font-bold shrink-0">M</div>
+      <span class="font-semibold text-sm">Math Training Tool</span>
+    </div>
+    <div class="navbar-center">
+      <div id="header-topic-info" class="hidden items-center gap-2">
+        <span id="header-topic-badge" class="badge badge-primary badge-sm mono"></span>
+        <span id="header-topic-name" class="text-sm text-base-content/60 font-medium"></span>
+        <span id="header-diff-badge" class="badge badge-sm"></span>
+      </div>
+    </div>
+    <div class="navbar-end gap-1">
+      <button id="btn-skip" class="btn btn-ghost btn-xs text-base-content/40">Skip</button>
+      <button id="btn-bug"  class="btn btn-ghost btn-xs text-base-content/40">⚑ Bug</button>
+    </div>
+  </div>
+
+  <!-- Body: sidebar + main -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ── Sidebar ──────────────────────────────────────────────────── -->
+    <aside class="w-64 border-r border-base-200 flex flex-col overflow-hidden shrink-0" style="background:#f8f9fa;">
+      <!-- Auto-mode controls -->
+      <div class="px-2 py-2 border-b border-base-200 shrink-0">
+        <button id="btn-auto-mode" class="btn btn-xs btn-primary w-full">⚡ Practice All Topics</button>
+      </div>
+      <div class="flex-1 overflow-y-auto py-3 px-2">
+        <div id="sidebar-groups" class="space-y-4"></div>
+      </div>
+    </aside>
+
+    <!-- ── Problem area ─────────────────────────────────────────────── -->
+    <main class="flex-1 overflow-y-auto bg-base-100">
+      <div class="max-w-xl mx-auto px-6 py-10">
+
+        <!-- Loading -->
+        <div id="loading" class="flex flex-col items-center justify-center py-32 gap-3">
+          <span class="loading loading-ring loading-lg text-primary"></span>
+          <p class="text-sm text-base-content/40">Loading…</p>
+        </div>
+
+        <!-- Error -->
+        <div id="error-panel" class="hidden">
+          <div role="alert" class="alert alert-error">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="error-msg">Something went wrong.</span>
+            <button id="btn-retry" class="btn btn-sm btn-ghost">Retry</button>
+          </div>
+        </div>
+
+        <!-- Locked -->
+        <div id="locked-panel" class="hidden flex-col items-center justify-center py-32 gap-4 text-center">
+          <div class="text-5xl">🔒</div>
+          <h2 id="locked-title" class="text-xl font-bold"></h2>
+          <p id="locked-msg" class="text-sm text-base-content/50 max-w-xs"></p>
+        </div>
+
+        <!-- Problem card -->
+        <div id="problem-card" class="hidden space-y-5">
+
+          <!-- Type + difficulty badges -->
+          <div class="flex items-center gap-2">
+            <span id="badge-type" class="badge badge-outline badge-sm capitalize text-xs"></span>
+            <span id="badge-diff" class="badge badge-sm capitalize text-xs"></span>
+          </div>
+
+          <!-- Question -->
+          <div id="question-text" class="text-xl font-medium leading-relaxed"></div>
+
+          <!-- Format hint -->
+          <p id="answer-hint" class="hidden text-xs text-base-content/40 -mt-2"></p>
+
+          <!-- Resources disclosure (Phase 3.5) -->
+          <details id="resources-disclosure" class="hidden">
+            <summary class="cursor-pointer text-xs text-base-content/40 hover:text-base-content/60 select-none py-1">📚 Resources &amp; Learning Links</summary>
+            <div id="resources-content" class="mt-3 space-y-3"></div>
+          </details>
+
+          <!-- Fill-in-blank -->
+          <div id="fill-blank-ui" class="hidden">
+            <div class="flex items-center gap-2">
+              <span id="fill-label" class="hidden mono text-base font-semibold text-base-content/70 shrink-0"></span>
+              <input
+                id="fill-input"
+                type="text"
+                placeholder="Your answer…"
+                class="input input-bordered w-full text-lg focus:input-primary"
+                autocomplete="off" autocorrect="off" spellcheck="false"
+              />
+            </div>
+          </div>
+
+          <!-- Multiple choice -->
+          <div id="mc-ui" class="hidden space-y-2"></div>
+
+          <!-- Step-by-step UI -->
+          <div id="step-ui" class="hidden space-y-3">
+            <div id="step-progress" class="text-xs text-base-content/40 mono"></div>
+            <div id="step-list" class="space-y-2"></div>
+            <div id="step-current" class="space-y-2">
+              <div id="step-prompt" class="text-sm font-medium leading-relaxed"></div>
+              <div class="flex gap-2">
+                <input
+                  id="step-input"
+                  type="text"
+                  placeholder="Answer for this step…"
+                  class="input input-bordered flex-1 focus:input-primary"
+                  autocomplete="off" autocorrect="off" spellcheck="false"
+                />
+                <button id="btn-check-step" class="btn btn-primary">Check</button>
+              </div>
+              <p id="step-hint" class="text-xs text-base-content/40"></p>
+            </div>
+            <div id="step-finish-row" class="hidden">
+              <button id="btn-finish-steps" class="btn btn-primary w-full">Submit All Steps →</button>
+            </div>
+          </div>
+
+          <!-- Explain-it-back UI -->
+          <div id="eib-ui" class="hidden space-y-3">
+            <textarea
+              id="eib-input"
+              rows="5"
+              placeholder="Write your explanation here…"
+              class="textarea textarea-bordered w-full resize-none focus:textarea-primary"
+            ></textarea>
+            <button id="btn-submit-eib" class="btn btn-primary w-full">Submit Explanation</button>
+          </div>
+
+          <!-- Submit (fill-blank only) -->
+          <div id="submit-row" class="hidden">
+            <button id="btn-submit" class="btn btn-primary w-full">Check Answer</button>
+          </div>
+
+          <!-- Feedback -->
+          <div id="feedback-panel" class="hidden space-y-4">
+
+            <div id="feedback-banner" class="alert">
+              <svg id="feedback-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24"></svg>
+              <div>
+                <div id="feedback-title" class="font-bold"></div>
+                <div id="feedback-subtitle" class="text-sm"></div>
+              </div>
+            </div>
+
+            <!-- Worked example -->
+            <div id="worked-section" class="hidden bg-base-200 rounded-xl p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-base-content/40 mb-3">Step-by-Step</div>
+              <ol id="worked-steps" class="space-y-2 text-sm list-decimal list-inside"></ol>
+            </div>
+
+            <!-- Layer 3: Analogy placeholder (shown only on wrong answer) -->
+            <div id="analogy-section" class="hidden bg-base-200 rounded-xl p-4 opacity-50">
+              <div class="text-xs font-semibold uppercase tracking-wider text-base-content/40 mb-2">Analogy</div>
+              <p class="text-sm text-base-content/50 italic">Real-world analogy — coming in Phase 4</p>
+            </div>
+
+            <!-- Learn more (wrong answer only) -->
+            <div id="learn-more-section" class="hidden bg-base-200 rounded-xl p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-base-content/40 mb-3">Learn More</div>
+              <div id="learn-more-content" class="space-y-3"></div>
+            </div>
+
+            <!-- SM-2 meta -->
+            <div class="text-xs text-base-content/30 mono">
+              interval: <span id="sr-interval">—</span>d &nbsp;·&nbsp;
+              ease: <span id="sr-ease">—</span> &nbsp;·&nbsp;
+              next: <span id="sr-next">—</span>
+            </div>
+
+            <button id="btn-next" class="btn btn-primary w-full">Next Problem →</button>
+
+          </div>
+
+          <!-- EIB Feedback -->
+          <div id="eib-feedback-panel" class="hidden space-y-4">
+
+            <div id="eib-banner" class="alert">
+              <div>
+                <div id="eib-quality-title" class="font-bold"></div>
+                <div id="eib-feedback-text" class="text-sm mt-1"></div>
+              </div>
+            </div>
+
+            <div class="bg-base-200 rounded-xl p-4 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-base-content/40 mb-2">Rubric</div>
+              <ul id="eib-rubric-list" class="space-y-1 text-sm"></ul>
+            </div>
+
+            <!-- Worked example for EIB -->
+            <div id="eib-worked-section" class="hidden bg-base-200 rounded-xl p-4">
+              <div class="text-xs font-semibold uppercase tracking-wider text-base-content/40 mb-3">Model Answer</div>
+              <ol id="eib-worked-steps" class="space-y-2 text-sm list-decimal list-inside"></ol>
+            </div>
+
+            <div class="text-xs text-base-content/30 mono">
+              quality: <span id="eib-sr-quality">—</span>/5 &nbsp;·&nbsp;
+              interval: <span id="eib-sr-interval">—</span>d &nbsp;·&nbsp;
+              next: <span id="eib-sr-next">—</span>
+            </div>
+
+            <button id="btn-eib-next" class="btn btn-primary w-full">Next Problem →</button>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Bug report modal -->
+  <dialog id="bug-modal" class="modal">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-4">Report an Issue</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="label label-text text-xs">Problem ID</label>
+          <input id="bug-pid" type="text" class="input input-bordered input-sm w-full mono" readonly />
+        </div>
+        <div>
+          <label class="label label-text text-xs">Your answer</label>
+          <input id="bug-answer" type="text" class="input input-bordered input-sm w-full" readonly />
+        </div>
+        <div>
+          <label class="label label-text text-xs">Note (optional)</label>
+          <textarea id="bug-note" class="textarea textarea-bordered w-full" rows="2" placeholder="What's wrong with this problem?"></textarea>
+        </div>
+      </div>
+      <div class="modal-action">
+        <button id="bug-cancel" class="btn btn-ghost btn-sm">Cancel</button>
+        <button id="bug-submit" class="btn btn-error btn-sm">Submit</button>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+  </dialog>
+
+  <!-- LLM prompt copy toast -->
+  <div id="llm-toast" class="toast toast-top toast-center z-50 hidden">
+    <div class="alert alert-success text-sm py-2 px-4"><span id="llm-toast-msg">Prompt copied! Paste into Claude or ChatGPT.</span></div>
+  </div>
+
+<script>
+const API = '';
+
+// ── Topic catalog ──────────────────────────────────────────────────────────
+const TOPIC_GROUPS = [
+  { label: 'Prerequisites', topics: [
+    { id: 'P1', name: 'Arithmetic & Fractions' },
+    { id: 'P2', name: 'Algebra I' },
+    { id: 'P3', name: 'Algebra II' },
+    { id: 'P4', name: 'Trigonometry' },
+    { id: 'P5', name: 'Pre-Calculus' },
+  ]},
+  { label: 'Calculus', topics: [
+    { id: 'C1', name: 'Limits' },
+    { id: 'C2', name: 'Derivatives' },
+    { id: 'C3', name: 'Applications' },
+    { id: 'C4', name: 'Integrals' },
+    { id: 'C5', name: 'Fund. Theorem' },
+  ]},
+  { label: 'Linear Algebra', topics: [
+    { id: 'L1', name: 'Vectors' },
+    { id: 'L2', name: 'Systems' },
+    { id: 'L3', name: 'Matrices' },
+    { id: 'L4', name: 'Determinants' },
+    { id: 'L5', name: 'Eigenvalues' },
+  ]},
+];
+
+// Prerequisite chain — topic that must be >= UNLOCK_THRESHOLD% mastered first
+const PREREQS = {
+  P1: null, P2: 'P1', P3: 'P2', P4: 'P3', P5: 'P4',
+  C1: 'P2',  // P3-P5 not yet implemented; C1 opens after P2
+  C2: 'C1', C3: 'C2', C4: 'C3', C5: 'C4',
+  L1: 'C1', L2: 'L1', L3: 'L2', L4: 'L3', L5: 'L4',
+};
+const UNLOCK_THRESHOLD = 60; // % correct to unlock next topic
+
+// Problem types cycled automatically (no user choice)
+const PTYPES = ['fill_blank', 'multiple_choice', 'step_by_step', 'concept_check', 'word_problem', 'explain_it_back'];
+let ptypeIdx = 0;
+
+// ── State ──────────────────────────────────────────────────────────────────
+let implemented  = [];  // topic IDs with working generators
+let stats        = {};  // { P1: { total, correct, mastery_pct }, ... }
+let activeTopic  = null;
+let currentProblem = null;
+let startTime    = null;
+let lastAnswer   = null;
+
+// Multi-topic auto mode
+let autoMode      = true;
+let questionQueue = [];   // array of topic_ids for upcoming questions
+let queueIndex    = 0;
+
+// Step-by-step state
+let stepIndex   = 0;
+let stepMistakes = 0;
+let stepResults  = [];  // [{correct: bool, given: str}, ...]
+
+const $ = id => document.getElementById(id);
+
+// ── KaTeX helper ───────────────────────────────────────────────────────────
+function renderMath(el) {
+  if (!window.renderMathInElement) return;
+  renderMathInElement(el, {
+    delimiters: [
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true },
+      { left: '$',  right: '$',  display: false },
+    ],
+    throwOnError: false,
+  });
+}
+
+// ── Prereq resources lookup ────────────────────────────────────────────────
+const PREREQ_RESOURCES = {
+  factoring_quadratics: {
+    label: 'Factoring Quadratics',
+    youtube_search_query: 'factoring quadratics ac method algebra step by step',
+  },
+  linear_equations: {
+    label: 'Solving Linear Equations',
+    youtube_search_query: 'solving linear equations one variable algebra step by step',
+  },
+};
+
+// ── Resources UI (Phase 3.5) ───────────────────────────────────────────────
+function buildResourcesHTML(p) {
+  let html = '<div class="flex flex-wrap gap-2">';
+  if (p.youtube_search_query) {
+    const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(p.youtube_search_query);
+    html += `<a href="${url}" target="_blank" rel="noopener" class="btn btn-xs btn-outline gap-1">` +
+      `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>` +
+      `YouTube</a>`;
+  }
+  if (p.web_search_query) {
+    const url = 'https://www.google.com/search?q=' + encodeURIComponent(p.web_search_query);
+    html += `<a href="${url}" target="_blank" rel="noopener" class="btn btn-xs btn-outline gap-1">` +
+      `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>` +
+      `Web Search</a>`;
+  }
+  if (p.llm_teach_prompt) {
+    const esc = p.llm_teach_prompt.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    html += `<button class="btn btn-xs btn-outline gap-1" data-llm-prompt="${esc}">` +
+      `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>` +
+      `Copy AI Prompt</button>`;
+  }
+  html += '</div>';
+
+  if (p.youtube_channels && p.youtube_channels.length) {
+    html += '<div class="flex flex-wrap gap-1 items-center">' +
+      '<span class="text-xs text-base-content/40 shrink-0">Channels:</span>';
+    p.youtube_channels.forEach(ch => {
+      html += `<span class="badge badge-ghost badge-sm text-xs">${ch}</span>`;
+    });
+    html += '</div>';
+  }
+
+  if (p.prereq_techniques && p.prereq_techniques.length) {
+    html += '<div class="border-t border-base-300 pt-2 space-y-1.5">' +
+      '<div class="text-xs text-base-content/40">You may also need:</div>';
+    p.prereq_techniques.forEach(key => {
+      const pr = PREREQ_RESOURCES[key];
+      if (!pr) return;
+      const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(pr.youtube_search_query);
+      html += `<div class="flex items-center gap-2">` +
+        `<span class="text-xs font-medium text-base-content/70">${pr.label}</span>` +
+        `<a href="${url}" target="_blank" rel="noopener" class="btn btn-xs btn-ghost py-0 h-5 min-h-0 text-xs">↗ YouTube</a>` +
+        `</div>`;
+    });
+    html += '</div>';
+  }
+
+  return html;
+}
+
+function wireResourceClipboard(container) {
+  container.querySelectorAll('[data-llm-prompt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(btn.getAttribute('data-llm-prompt'))
+        .then(() => showLLMToast())
+        .catch(() => showLLMToast('Copy failed — check browser permissions'));
+    });
+  });
+}
+
+function showLLMToast(msg) {
+  $('llm-toast-msg').textContent = msg || 'Prompt copied! Paste into Claude or ChatGPT.';
+  const toast = $('llm-toast');
+  toast.classList.remove('hidden');
+  setTimeout(() => toast.classList.add('hidden'), 2500);
+}
+
+function renderResources(p) {
+  const disc = $('resources-disclosure');
+  const hasResources = p.youtube_search_query || p.web_search_query || p.llm_teach_prompt ||
+    (p.youtube_channels && p.youtube_channels.length) ||
+    (p.prereq_techniques && p.prereq_techniques.length);
+  if (!hasResources) { disc.classList.add('hidden'); return; }
+  disc.classList.remove('hidden');
+  disc.removeAttribute('open');
+  const content = $('resources-content');
+  content.innerHTML = buildResourcesHTML(p);
+  wireResourceClipboard(content);
+}
+
+function renderLearnMore(p, correct) {
+  const section = $('learn-more-section');
+  const hasResources = p.youtube_search_query || p.web_search_query || p.llm_teach_prompt;
+  if (correct || !hasResources) { section.classList.add('hidden'); return; }
+  section.classList.remove('hidden');
+  const content = $('learn-more-content');
+  content.innerHTML = buildResourcesHTML(p);
+  wireResourceClipboard(content);
+}
+
+// ── Unlock / difficulty logic ──────────────────────────────────────────────
+function masteryOf(id) {
+  return (stats[id] || {}).mastery_pct || 0;
+}
+
+function isUnlocked(id) {
+  if (!implemented.includes(id)) return false;
+  const pre = PREREQS[id];
+  return !pre || masteryOf(pre) >= UNLOCK_THRESHOLD;
+}
+
+function difficultyFor(id) {
+  const m = masteryOf(id);
+  if (m >= 75) return 'hard';
+  if (m >= 40) return 'medium';
+  return 'easy';
+}
+
+function diffClass(diff) {
+  return { easy: 'badge-success', medium: 'badge-warning', hard: 'badge-error' }[diff] || '';
+}
+
+function nextType() {
+  const t = PTYPES[ptypeIdx % PTYPES.length];
+  ptypeIdx++;
+  return t;
+}
+
+// ── Weighted multi-topic queue ─────────────────────────────────────────────
+function getUnlockedTopics() {
+  return TOPIC_GROUPS.flatMap(g => g.topics)
+    .filter(t => isUnlocked(t.id) && implemented.includes(t.id))
+    .map(t => t.id);
+}
+
+function buildWeightedQueue(size = 10) {
+  const unlocked = getUnlockedTopics();
+  if (unlocked.length === 0) return [];
+  // Weight = inverse mastery — topics with lower mastery appear more often.
+  // Floor scales down as topic count grows (max 5) so it doesn't dominate with many topics.
+  const floor   = Math.max(1, Math.min(5, Math.floor(50 / unlocked.length)));
+  const entries = unlocked.map(id => ({ id, weight: Math.max(floor, 100 - masteryOf(id)) }));
+  const total   = entries.reduce((s, e) => s + e.weight, 0);
+  const queue   = [];
+  for (let i = 0; i < size; i++) {
+    let r = Math.random() * total;
+    for (const { id, weight } of entries) {
+      r -= weight;
+      if (r <= 0) { queue.push(id); break; }
+    }
+    if (queue.length < i + 1) queue.push(entries[0].id);
+  }
+  return queue;
+}
+
+function renderAutoControls() {
+  const btn = $('btn-auto-mode');
+  if (autoMode) {
+    btn.className   = 'btn btn-xs btn-primary w-full';
+    btn.textContent = '⚡ Practice All Topics';
+  } else {
+    btn.className   = 'btn btn-xs btn-ghost btn-outline w-full';
+    btn.textContent = `Pinned: ${activeTopic} (click to unpin)`;
+  }
+}
+
+// ── Sidebar ────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  const container = $('sidebar-groups');
+  container.innerHTML = '';
+
+  for (const group of TOPIC_GROUPS) {
+    const wrap = document.createElement('div');
+
+    const label = document.createElement('div');
+    label.className = 'text-xs font-semibold text-base-content/40 uppercase tracking-wider px-2 mb-1';
+    label.textContent = group.label;
+    wrap.appendChild(label);
+
+    const list = document.createElement('div');
+    list.className = 'space-y-0.5';
+    for (const t of group.topics) list.appendChild(makeSidebarItem(t));
+    wrap.appendChild(list);
+
+    container.appendChild(wrap);
+  }
+}
+
+function makeSidebarItem(topic) {
+  const unlocked    = isUnlocked(topic.id);
+  const active      = !autoMode && topic.id === activeTopic;
+  const isCurrent   = autoMode && topic.id === activeTopic;
+  const mastery     = masteryOf(topic.id);
+  const pre      = PREREQS[topic.id];
+  const impl     = implemented.includes(topic.id);
+
+  let barColor = '';
+  if (mastery >= 75)     barColor = 'progress-success';
+  else if (mastery >= 40) barColor = 'progress-warning';
+  else if (mastery > 0)   barColor = 'progress-error';
+
+  const lockNote = !impl
+    ? 'Coming soon'
+    : pre ? `Unlock: master ${pre} ≥ ${UNLOCK_THRESHOLD}%` : '';
+
+  const el = document.createElement('div');
+  el.className = [
+    'sidebar-item rounded-lg px-2 py-1.5 select-none',
+    active     ? 'bg-primary/10 ring-1 ring-primary/20' : '',
+    isCurrent  ? 'bg-base-200' : '',
+    unlocked   ? 'cursor-pointer hover:bg-base-200' : 'opacity-40 cursor-not-allowed',
+  ].filter(Boolean).join(' ');
+  el.setAttribute('data-topic', topic.id);
+
+  el.innerHTML = `
+    <div class="flex items-center justify-between gap-1">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="badge badge-xs mono shrink-0 ${(active || isCurrent) ? 'badge-primary' : 'badge-ghost'}">${topic.id}</span>
+        <span class="text-xs truncate ${active ? 'text-primary font-semibold' : isCurrent ? 'text-primary/70 font-medium' : 'text-base-content/80'}">${topic.name}</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        ${!unlocked ? '<span class="text-xs leading-none">🔒</span>' : ''}
+        <span class="mono text-[10px] text-base-content/40">${mastery}%</span>
+      </div>
+    </div>
+    <progress class="progress ${barColor} w-full mt-1" style="height:3px" value="${mastery}" max="100"></progress>
+    ${!unlocked && lockNote ? `<div class="text-[10px] text-base-content/35 mt-0.5">${lockNote}</div>` : ''}
+  `;
+
+  if (unlocked) el.addEventListener('click', () => selectTopic(topic.id));
+  return el;
+}
+
+// ── Topic selection ────────────────────────────────────────────────────────
+function selectTopic(id) {
+  if (!isUnlocked(id)) return;
+  if (!autoMode && activeTopic === id) {
+    // Clicking the pinned topic un-pins it → back to auto
+    autoMode = true;
+    questionQueue = [];
+    queueIndex = 0;
+  } else {
+    autoMode = false;
+    activeTopic = id;
+    ptypeIdx = 0;
+  }
+  renderSidebar();
+  renderAutoControls();
+  updateHeader();
+  loadProblem();
+}
+
+function updateHeader() {
+  if (autoMode) {
+    const n = getUnlockedTopics().length;
+    $('header-topic-badge').textContent = 'Auto';
+    $('header-topic-name').textContent  = `${n} topic${n !== 1 ? 's' : ''} in rotation`;
+    const b = $('header-diff-badge');
+    b.textContent = 'adaptive';
+    b.className   = 'badge badge-sm badge-primary';
+    $('header-topic-info').style.display = 'flex';
+    return;
+  }
+  if (!activeTopic) return;
+  const topic = TOPIC_GROUPS.flatMap(g => g.topics).find(t => t.id === activeTopic);
+  $('header-topic-badge').textContent = activeTopic;
+  $('header-topic-name').textContent  = topic ? topic.name : activeTopic;
+  const diff = difficultyFor(activeTopic);
+  const b = $('header-diff-badge');
+  b.textContent = diff;
+  b.className   = `badge badge-sm capitalize ${diffClass(diff)}`;
+  $('header-topic-info').style.display = 'flex';
+}
+
+// ── Show / hide states ─────────────────────────────────────────────────────
+function showState(state) {
+  $('loading').classList.toggle('hidden',      state !== 'loading');
+  $('error-panel').classList.toggle('hidden',  state !== 'error');
+  $('locked-panel').classList.toggle('hidden', state !== 'locked');
+  $('problem-card').classList.toggle('hidden', state !== 'problem');
+  // locked-panel uses flex internally
+  $('locked-panel').style.display = state === 'locked' ? 'flex' : 'none';
+}
+
+function showError(msg) {
+  $('error-msg').textContent = msg;
+  showState('error');
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+async function fetchStats() {
+  try {
+    const res = await fetch(`${API}/stats`);
+    if (res.ok) stats = await res.json();
+  } catch (_) {}
+}
+
+// ── Load problem ───────────────────────────────────────────────────────────
+async function loadProblem() {
+  if (autoMode) {
+    if (queueIndex >= questionQueue.length) {
+      await fetchStats();
+      questionQueue = buildWeightedQueue(10);
+      queueIndex = 0;
+    }
+    activeTopic = questionQueue[queueIndex++];
+    renderSidebar();
+    updateHeader();
+  }
+
+  if (!activeTopic) return;
+
+  if (!isUnlocked(activeTopic)) {
+    if (autoMode) {
+      // Topic became locked mid-queue (e.g. mastery dropped) — rebuild queue and retry
+      await fetchStats();
+      questionQueue = buildWeightedQueue(10);
+      queueIndex = 0;
+      loadProblem();
+      return;
+    }
+    const pre = PREREQS[activeTopic];
+    $('locked-title').textContent = `${activeTopic} is Locked`;
+    $('locked-msg').textContent = pre
+      ? `Reach ${UNLOCK_THRESHOLD}% mastery on ${pre} to unlock this topic.`
+      : 'This topic is not yet available.';
+    showState('locked');
+    return;
+  }
+
+  showState('loading');
+  const type = nextType();
+  const diff = difficultyFor(activeTopic);
+
+  let data;
+  try {
+    const res = await fetch(`${API}/problem/${activeTopic}?type=${type}&difficulty=${diff}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      // 501 = not yet implemented; silently skip to the next type
+      if (res.status === 501) { loadProblem(); return; }
+      throw new Error(err.detail || `HTTP ${res.status}`);
+    }
+    data = await res.json();
+  } catch (e) {
+    showError(e.message);
+    return;
+  }
+
+  currentProblem = data;
+  startTime      = Date.now();
+  lastAnswer     = null;
+  renderProblem(data);
+}
+
+// ── Render problem ─────────────────────────────────────────────────────────
+function renderProblem(p) {
+  $('badge-type').textContent = p.problem_type.replace(/_/g, ' ');
+
+  const db = $('badge-diff');
+  db.textContent = p.difficulty;
+  db.className   = `badge badge-sm capitalize text-xs ${diffClass(p.difficulty)}`;
+
+  const qEl = $('question-text');
+  qEl.textContent = p.question;
+  renderMath(qEl);
+
+  const hint = $('answer-hint');
+  if (p.answer_format_hint) { hint.textContent = p.answer_format_hint; hint.classList.remove('hidden'); }
+  else hint.classList.add('hidden');
+
+  renderResources(p);
+
+  $('feedback-panel').classList.add('hidden');
+  $('eib-feedback-panel').classList.add('hidden');
+
+  const isFill = ['fill_blank', 'word_problem'].includes(p.problem_type);
+  const isMC   = ['multiple_choice', 'concept_check'].includes(p.problem_type);
+  const isStep = p.problem_type === 'step_by_step';
+  const isEIB  = p.problem_type === 'explain_it_back';
+
+  $('fill-blank-ui').classList.toggle('hidden', !isFill);
+  $('mc-ui').classList.toggle('hidden', !isMC);
+  $('step-ui').classList.toggle('hidden', !isStep);
+  $('eib-ui').classList.toggle('hidden', !isEIB);
+  $('submit-row').classList.toggle('hidden', !isFill);
+
+  if (isFill) {
+    const inp   = $('fill-input');
+    const label = $('fill-label');
+    inp.value    = '';
+    inp.disabled = false;
+    $('btn-submit').disabled = false;
+    if (p.answer_label) {
+      label.textContent = p.answer_label + ' =';
+      label.classList.remove('hidden');
+    } else {
+      label.classList.add('hidden');
+    }
+    requestAnimationFrame(() => { inp.focus(); inp.select(); });
+  }
+
+  if (isMC && p.choices) {
+    const grid = $('mc-ui');
+    grid.innerHTML = '';
+    p.choices.forEach((choice, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-outline btn-block text-left justify-start gap-2 h-auto py-2.5 px-4 normal-case';
+      btn.setAttribute('data-idx', i);
+      btn.innerHTML = `<span class="mono text-xs opacity-40 shrink-0">${'ABCD'[i]}</span><span>${choice}</span>`;
+      btn.addEventListener('click', () => submitMC(i, p));
+      grid.appendChild(btn);
+      renderMath(btn);
+    });
+  }
+
+  if (isStep && p.steps && p.step_answers) {
+    stepIndex   = 0;
+    stepMistakes = 0;
+    stepResults  = [];
+    renderCurrentStep(p);
+  }
+
+  if (isEIB) {
+    $('eib-input').value = '';
+    $('btn-submit-eib').disabled = false;
+    requestAnimationFrame(() => $('eib-input').focus());
+  }
+
+  showState('problem');
+}
+
+// ── Client-side answer comparison (mirrors backend grading.py) ────────────
+function normalizeAns(s) {
+  s = String(s).trim();
+  if (s.startsWith('\\')) s = s.slice(1);
+  s = s.replace(/\\?frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2');
+  s = s.replace(/[×]/g, '*').replace(/[÷]/g, '/').replace(/\s+/g, '');
+  return s.toLowerCase();
+}
+
+function clientAnswersEqual(a, b) {
+  const na = normalizeAns(a), nb = normalizeAns(b);
+  if (na === nb) return true;
+  // fraction comparison: p/q === r/s iff p*s === r*q
+  const fracRe = /^(-?\d+)\/(-?\d+)$/;
+  const ma = fracRe.exec(na), mb = fracRe.exec(nb);
+  if (ma && mb) return parseInt(ma[1]) * parseInt(mb[2]) === parseInt(mb[1]) * parseInt(ma[2]);
+  // float comparison with 0.1% tolerance
+  const fa = parseFloat(na), fb = parseFloat(nb);
+  if (!isNaN(fa) && !isNaN(fb) && fa !== 0)
+    return Math.abs(fa - fb) / Math.abs(fa) < 0.001;
+  if (!isNaN(fa) && !isNaN(fb)) return Math.abs(fa - fb) < 0.001;
+  return false;
+}
+
+// ── Step-by-Step helpers ───────────────────────────────────────────────────
+function renderCurrentStep(p) {
+  const steps = p.steps;
+  const total = steps.length;
+  $('step-progress').textContent = `Step ${stepIndex + 1} of ${total}`;
+
+  // Render completed steps
+  const list = $('step-list');
+  list.innerHTML = '';
+  stepResults.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = `text-sm p-2 rounded-lg flex gap-2 items-start ${r.correct ? 'bg-success/10 text-success-content' : 'bg-error/10 text-error-content'}`;
+    div.innerHTML = `<span class="shrink-0 font-bold">${r.correct ? '✓' : '✗'}</span><span>${steps[i]}</span>`;
+    list.appendChild(div);
+    renderMath(div);
+  });
+
+  // Show current step prompt
+  const prompt = $('step-prompt');
+  prompt.textContent = steps[stepIndex];
+  renderMath(prompt);
+
+  const hintEl = $('step-hint');
+  if (p.answer_format_hint) { hintEl.textContent = p.answer_format_hint; hintEl.classList.remove('hidden'); }
+  else hintEl.classList.add('hidden');
+
+  $('step-input').value = '';
+  $('step-input').disabled = false;
+  $('btn-check-step').disabled = false;
+  $('step-finish-row').classList.add('hidden');
+  $('step-current').classList.remove('hidden');
+  requestAnimationFrame(() => $('step-input').focus());
+}
+
+function checkStep() {
+  const p   = currentProblem;
+  if (!p || !p.step_answers) return;
+  const given   = $('step-input').value.trim();
+  if (!given) return;
+  const expected = p.step_answers[stepIndex];
+  const correct  = clientAnswersEqual(given, expected);
+
+  if (!correct) {
+    stepMistakes++;
+    $('step-input').classList.add('input-error');
+    setTimeout(() => $('step-input').classList.remove('input-error'), 600);
+    return;
+  }
+
+  stepResults.push({ correct: true, given });
+  stepIndex++;
+
+  if (stepIndex >= p.steps.length) {
+    // All steps done — show finish button
+    const list = $('step-list');
+    const div = document.createElement('div');
+    div.className = 'text-sm p-2 rounded-lg flex gap-2 items-start bg-success/10 text-success-content';
+    div.innerHTML = `<span class="shrink-0 font-bold">✓</span><span>${p.steps[stepIndex - 1]}</span>`;
+    list.appendChild(div);
+    renderMath(div);
+    $('step-current').classList.add('hidden');
+    $('step-finish-row').classList.remove('hidden');
+  } else {
+    renderCurrentStep(p);
+  }
+}
+
+async function finishSteps() {
+  const p = currentProblem;
+  const quality = stepMistakes === 0 ? 5 : stepMistakes <= 2 ? 3 : 2;
+  lastAnswer = p.step_answers[p.step_answers.length - 1];
+  $('btn-finish-steps').disabled = true;
+  await sendAnswer(p.id, lastAnswer, quality, p);
+}
+
+// ── EIB helpers ────────────────────────────────────────────────────────────
+async function submitEIB() {
+  const explanation = $('eib-input').value.trim();
+  if (!explanation) return;
+  $('btn-submit-eib').disabled = true;
+  lastAnswer = explanation;
+
+  let result;
+  try {
+    const res = await fetch(`${API}/grade_explanation`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        problem_id:   currentProblem.id,
+        user_id:      1,
+        explanation,
+        time_taken_ms: Date.now() - startTime,
+      }),
+    });
+    result = await res.json();
+    if (!res.ok) throw new Error(result.detail || `HTTP ${res.status}`);
+  } catch (e) {
+    showError('Grading failed: ' + e.message);
+    return;
+  }
+
+  await fetchStats();
+  renderSidebar();
+  updateHeader();
+  showEIBFeedback(result, currentProblem);
+}
+
+function showEIBFeedback(result, p) {
+  const quality = result.quality;
+  const banner  = $('eib-banner');
+  if (quality >= 4)      banner.className = 'alert alert-success';
+  else if (quality >= 2) banner.className = 'alert alert-warning';
+  else                   banner.className = 'alert alert-error';
+
+  const stars = '★'.repeat(quality) + '☆'.repeat(5 - quality);
+  $('eib-quality-title').textContent = `Quality: ${stars} (${quality}/5)`;
+  $('eib-feedback-text').textContent = result.feedback || '';
+
+  // Rubric checklist
+  const rubricList = $('eib-rubric-list');
+  rubricList.innerHTML = '';
+  (p.rubric || []).forEach(item => {
+    const covered = (result.covered || []).some(c =>
+      c.toLowerCase().includes(item.slice(0, 20).toLowerCase())
+    );
+    const li = document.createElement('li');
+    li.className = `flex gap-2 items-start ${covered ? 'text-success' : 'text-base-content/50'}`;
+    li.innerHTML = `<span class="shrink-0">${covered ? '✓' : '○'}</span><span>${item}</span>`;
+    rubricList.appendChild(li);
+    renderMath(li);
+  });
+
+  // Worked example
+  const workedSec  = $('eib-worked-section');
+  const stepsList  = $('eib-worked-steps');
+  if (p.worked_example && p.worked_example.length) {
+    stepsList.innerHTML = '';
+    p.worked_example.forEach(step => {
+      const li = document.createElement('li');
+      li.className  = 'leading-relaxed';
+      li.textContent = step;
+      stepsList.appendChild(li);
+      renderMath(li);
+    });
+    workedSec.classList.remove('hidden');
+  } else {
+    workedSec.classList.add('hidden');
+  }
+
+  $('eib-sr-quality').textContent  = quality;
+  $('eib-sr-interval').textContent = result.new_interval;
+  $('eib-sr-next').textContent     = result.next_review;
+
+  $('eib-ui').classList.add('hidden');
+  $('eib-feedback-panel').classList.remove('hidden');
+}
+
+// ── Answer submission ──────────────────────────────────────────────────────
+async function submitMC(idx, p) {
+  $('mc-ui').querySelectorAll('button').forEach(b => b.disabled = true);
+  $('mc-ui').querySelectorAll('button').forEach(b => {
+    const i = parseInt(b.getAttribute('data-idx'));
+    if (i === p.correct_index) b.classList.add('btn-success');
+    else if (i === idx)         b.classList.add('btn-error');
+  });
+  lastAnswer = p.choices[idx];
+  await sendAnswer(p.id, p.choices[idx], idx === p.correct_index ? 4 : 1, p);
+}
+
+async function submitFill() {
+  const inp    = $('fill-input');
+  const answer = inp.value.trim();
+  if (!answer) return;
+  inp.disabled              = true;
+  $('btn-submit').disabled  = true;
+  lastAnswer                = answer;
+  await sendAnswer(currentProblem.id, answer, null, currentProblem);
+}
+
+async function sendAnswer(problemId, answer, quality, p) {
+  let result;
+  try {
+    const res = await fetch(`${API}/answer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        problem_id:   problemId,
+        user_id:      1,
+        answer,
+        quality,
+        time_taken_ms: Date.now() - startTime,
+        local_date:   new Date().toISOString().slice(0, 10),
+      }),
+    });
+    result = await res.json();
+    if (!res.ok) throw new Error(result.detail || `HTTP ${res.status}`);
+  } catch (e) {
+    showError('Submit failed: ' + e.message);
+    return;
+  }
+
+  await fetchStats();
+  renderSidebar();
+  updateHeader();
+  showFeedback(result);
+}
+
+// ── Feedback ───────────────────────────────────────────────────────────────
+function showFeedback(result) {
+  const banner = $('feedback-banner');
+  const icon   = $('feedback-icon');
+  const title  = $('feedback-title');
+  const sub    = $('feedback-subtitle');
+
+  if (result.correct) {
+    banner.className = 'alert alert-success';
+    icon.innerHTML   = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+    title.textContent = 'Correct!';
+    sub.textContent   = `Next review in ${result.new_interval} day${result.new_interval !== 1 ? 's' : ''}.`;
+  } else {
+    banner.className = 'alert alert-error';
+    icon.innerHTML   = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+    title.textContent = 'Not quite.';
+    sub.textContent   = `Answer: ${result.correct_answer}`;
+    renderMath(sub);
+  }
+
+  const workedSec  = $('worked-section');
+  const stepsList  = $('worked-steps');
+  if (result.worked_example && result.worked_example.length) {
+    stepsList.innerHTML = '';
+    result.worked_example.forEach(step => {
+      const li = document.createElement('li');
+      li.className  = 'leading-relaxed';
+      li.textContent = step;
+      stepsList.appendChild(li);
+      renderMath(li);
+    });
+    workedSec.classList.remove('hidden');
+  } else {
+    workedSec.classList.add('hidden');
+  }
+
+  // Show analogy placeholder only on wrong answer
+  $('analogy-section').classList.toggle('hidden', result.correct);
+  renderLearnMore(currentProblem, result.correct);
+
+  $('sr-interval').textContent = result.new_interval;
+  $('sr-ease').textContent     = result.new_ease_factor.toFixed(2);
+  $('sr-next').textContent     = result.next_review;
+
+  $('feedback-panel').classList.remove('hidden');
+}
+
+// ── Events ─────────────────────────────────────────────────────────────────
+$('btn-submit').addEventListener('click', submitFill);
+$('fill-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitFill(); });
+$('btn-check-step').addEventListener('click', checkStep);
+$('step-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkStep(); });
+$('btn-finish-steps').addEventListener('click', finishSteps);
+$('btn-submit-eib').addEventListener('click', submitEIB);
+$('btn-eib-next').addEventListener('click', loadProblem);
+document.addEventListener('keydown', e => {
+  // Enter: advance when feedback showing
+  if (e.key === 'Enter') {
+    if (!$('feedback-panel').classList.contains('hidden')) {
+      e.preventDefault();
+      loadProblem();
+    }
+    if (!$('eib-feedback-panel').classList.contains('hidden')) {
+      e.preventDefault();
+      loadProblem();
+    }
+    return;
+  }
+  // A/B/C/D: select MC choice
+  if (!$('mc-ui').classList.contains('hidden') && $('feedback-panel').classList.contains('hidden')) {
+    const idx = 'abcd'.indexOf(e.key.toLowerCase());
+    if (idx === -1 || !currentProblem) return;
+    const btn = $('mc-ui').querySelector(`[data-idx="${idx}"]`);
+    if (btn && !btn.disabled) btn.click();
+  }
+});
+$('btn-next').addEventListener('click', loadProblem);
+$('btn-skip').addEventListener('click', loadProblem);
+$('btn-retry').addEventListener('click', loadProblem);
+$('btn-auto-mode').addEventListener('click', () => {
+  if (!autoMode) {
+    autoMode = true;
+    questionQueue = [];
+    queueIndex = 0;
+    renderSidebar();
+    renderAutoControls();
+    updateHeader();
+    loadProblem();
+  }
+});
+
+$('btn-bug').addEventListener('click', () => {
+  if (!currentProblem) return;
+  $('bug-pid').value    = currentProblem.id;
+  $('bug-answer').value = lastAnswer || '(not yet answered)';
+  $('bug-note').value   = '';
+  $('bug-modal').showModal();
+});
+$('bug-cancel').addEventListener('click', () => $('bug-modal').close());
+$('bug-submit').addEventListener('click', async () => {
+  if (!currentProblem) return;
+  try {
+    await fetch(`${API}/report_bug`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        problem_id:    currentProblem.id,
+        topic_id:      currentProblem.topic_id,
+        problem_type:  currentProblem.problem_type,
+        difficulty:    currentProblem.difficulty,
+        question_json: JSON.stringify(currentProblem),
+        user_answer:   lastAnswer || null,
+        correct_answer: currentProblem.correct_answer,
+        user_note:     $('bug-note').value || null,
+      }),
+    });
+  } finally { $('bug-modal').close(); }
+});
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+async function init() {
+  showState('loading');
+
+  const [topicsData] = await Promise.all([
+    fetch(`${API}/topics`).then(r => r.json()).catch(() => ({ implemented: [] })),
+    fetchStats(),
+  ]);
+  implemented = topicsData.implemented || [];
+
+  renderSidebar();
+
+  const unlockedTopics = getUnlockedTopics();
+
+  if (unlockedTopics.length > 1) {
+    autoMode      = true;
+    questionQueue = buildWeightedQueue(10);
+    queueIndex    = 0;
+  } else if (unlockedTopics.length === 1) {
+    autoMode    = false;
+    activeTopic = unlockedTopics[0];
+  }
+
+  if (autoMode || activeTopic) {
+    renderSidebar();
+    renderAutoControls();
+    updateHeader();
+    loadProblem();
+  } else {
+    showError('No topics available — check backend connection.');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

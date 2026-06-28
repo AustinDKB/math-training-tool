@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Training Tool — Logbook</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Timeline spine */
+    .timeline-spine {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #e2e8f0, #e2e8f0);
+    }
+
+    /* Filter active state */
+    .filter-btn.active {
+      opacity: 1 !important;
+      box-shadow: 0 0 0 2px currentColor;
+    }
+    .filter-btn { transition: opacity 0.15s, box-shadow 0.15s; }
+
+    /* Hidden entries when filtered */
+    .entry.hidden-entry { display: none; }
+
+    /* Smooth anchor scroll */
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">M</div>
+        <span class="font-semibold text-slate-900">Math Training Tool</span>
+        <span class="text-slate-300">·</span>
+        <span class="text-sm text-slate-500">Project Logbook</span>
+      </div>
+      <nav class="flex items-center gap-5 text-xs text-slate-400">
+        <a href="plan.html" class="hover:text-indigo-600 transition-colors">Plan</a>
+        <a href="generator_design.html" class="hover:text-indigo-600 transition-colors">Generator Design</a>
+        <a href="problems.html" class="hover:text-indigo-600 transition-colors">Problem Catalog</a>
+        <span class="mono text-slate-300">|</span>
+        <span class="mono text-slate-400">Started June 2026</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-6 py-12">
+
+    <!-- Page title -->
+    <div class="mb-10">
+      <h1 class="text-3xl font-bold text-slate-900 mb-2">Project Logbook</h1>
+      <p class="text-slate-500 leading-relaxed max-w-2xl">
+        A running record of every architecture decision, design choice, and bug fix in this project — newest at the top. This file is the authoritative history: if a decision was made here, it's documented here.
+      </p>
+    </div>
+
+    <!-- Legend + Filters -->
+    <div class="bg-white border border-slate-200 rounded-xl p-5 mb-10">
+      <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Filter by type</div>
+      <div class="flex flex-wrap gap-2" id="filters">
+        <button onclick="filter('all')" data-tag="all" class="filter-btn active text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 text-white">All entries</button>
+        <button onclick="filter('adr')" data-tag="adr" class="filter-btn opacity-70 text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-100 text-indigo-700">Architecture Decision</button>
+        <button onclick="filter('design')" data-tag="design" class="filter-btn opacity-70 text-xs font-semibold px-3 py-1.5 rounded-full bg-violet-100 text-violet-700">Design</button>
+        <button onclick="filter('feature')" data-tag="feature" class="filter-btn opacity-70 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700">Feature</button>
+        <button onclick="filter('planning')" data-tag="planning" class="filter-btn opacity-70 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-100 text-amber-700">Planning</button>
+        <button onclick="filter('bug')" data-tag="bug" class="filter-btn opacity-70 text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-100 text-rose-700">Bug Fix</button>
+        <button onclick="filter('doc')" data-tag="doc" class="filter-btn opacity-70 text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-100 text-sky-700">Documentation</button>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="relative pl-8" id="timeline">
+      <div class="timeline-spine"></div>
+
+      <!-- ================================================================
+           ENTRIES — newest first. To add a new entry, copy the template
+           block at the bottom of this file and paste it here.
+           ================================================================ -->
+      <!-- ENTRY: FEATURE — Frontend updated to render all 6 problem types with step-by-step and EIB panels -->
+      <div class="entry mb-8 relative" data-tag="feature">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-emerald-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">Feature</span>
+              <span class="text-sm font-semibold text-slate-900">Frontend updated to render all 6 problem types with step-by-step and EIB panels</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-27</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">Expanded <code>PTYPES</code> from 2 to all 6 types in <code>frontend/practice.html</code>. Added <code>step-ui</code> panel with per-step prompt, text input, mistake tracking, and a finish button that submits to <code>POST /answer</code>. Added <code>eib-ui</code> textarea panel and a separate <code>eib-feedback-panel</code> showing quality stars, Claude feedback, and a rubric checklist with covered/uncovered indicators. Added <code>clientAnswersEqual()</code> that mirrors backend normalization (backslash strip, LaTeX fraction conversion, float tolerance). HTTP 501 responses from the backend are now silently skipped to the next problem type.</p>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">
+            Affects: frontend/practice.html (PTYPES, renderProblem, renderCurrentStep, checkStep, finishSteps, submitEIB, showEIBFeedback, clientAnswersEqual)
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTRY: FEATURE — Phase 2 complete: all 6 problem types implemented for P1 (Arithmetic), P2 (Algebra I), and C1 (Limits) -->
+      <div class="entry mb-8 relative" data-tag="feature">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-emerald-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">Feature</span>
+              <span class="text-sm font-semibold text-slate-900">Phase 2 complete: all 6 problem types implemented for P1 (Arithmetic), P2 (Algebra I), and C1 (Limits)</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-27</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">Implemented <code>gen_step_by_step</code>, <code>gen_concept_check</code>, <code>gen_word_problem</code>, and <code>gen_explain_it_back</code> across all three difficulties (easy/medium/hard) in <code>backend/problems/p1_arithmetic.py</code>, <code>backend/problems/p2_algebra.py</code>, and <code>backend/problems/c1_limits.py</code>. P1 step-by-step covers fraction addition with LCD steps, PEMDAS order-of-operations, and unit-rate proportions. P2 covers two-step linear equations, system elimination, and AC-method quadratic factoring. C1 covers difference-of-squares limit factoring, infinity ratio leading coefficients, and L’Hôpital’s rule. 180 generator calls across 5 random seeds all pass invariant checks.</p>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">
+            Affects: backend/problems/p1_arithmetic.py, backend/problems/p2_algebra.py, backend/problems/c1_limits.py
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — Explain-it-back graded by Claude Haiku via POST /grade_explanation — EIB never touches POST /answer -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-010</span>
+              <span class="text-sm font-semibold text-slate-900">Explain-it-back graded by Claude Haiku via POST /grade_explanation — EIB never touches POST /answer</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-27</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">Added <code>GradeExplanationRequest</code> model and <code>POST /grade_explanation</code> endpoint in <code>backend/main.py</code>. The endpoint calls <code>claude-haiku-4-5-20251001</code> with the rubric and student explanation, parses a JSON quality/feedback/covered response, runs SM-2 update, and records an <code>Attempt</code> row. The <code>POST /answer</code> endpoint now returns 400 for EIB problems so they cannot be accidentally submitted there. Frontend shows a dedicated EIB feedback panel with rubric checklist and Claude feedback text.</p>
+          <div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> Open-ended explanations cannot be graded by string comparison. Haiku is the cheapest Claude model and sufficient for rubric-based scoring. A single endpoint handles both the AI call and SM-2 bookkeeping, keeping the frontend simple. Rubric items are stored on the Problem model (list[str]) so the grader prompt is always in sync with what the student sees.
+          </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-rose-600 mb-1">Rejected: No AI grading — just mark EIB as always correct</div>
+              <p class="text-xs text-slate-500">Defeats the purpose of explain-it-back; students get no feedback on quality</p>
+            </div>
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-rose-600 mb-1">Rejected: claude-sonnet for EIB grading</div>
+              <p class="text-xs text-slate-500">3–5× more expensive per call; Haiku is sufficient for rubric matching</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">
+            Affects: backend/models.py (GradeExplanationRequest), backend/main.py (POST /grade_explanation), frontend/practice.html (submitEIB, showEIBFeedback, eib-feedback-panel)
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — Step-by-step answer checking done client-side against step_answers array — no new endpoint needed -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-009</span>
+              <span class="text-sm font-semibold text-slate-900">Step-by-step answer checking done client-side against step_answers array — no new endpoint needed</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-27</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">Added <code>step_answers: list[str] | None</code> to the <code>Problem</code> model in <code>backend/models.py</code>. The frontend in <code>frontend/practice.html</code> checks each step locally via <code>clientAnswersEqual()</code> which mirrors <code>backend/grading.py</code> normalize-and-compare logic. On completion, the frontend submits the last step answer to the existing <code>POST /answer</code> endpoint with a quality score computed from the mistake count (0 mistakes → 5, ≤2 → 3, else 2).</p>
+          <div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> A new &lt;code&gt;POST /check_step&lt;/code&gt; endpoint per intermediate step would add latency and server round-trips for every keypress. Since the step answers are already embedded in the Problem JSON returned by &lt;code&gt;GET /problem/{topic}&lt;/code&gt;, client-side checking is instantaneous and requires no backend change. The final submission still records an SM-2 attempt through the existing answer flow.
+          </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-rose-600 mb-1">Rejected: POST /check_step endpoint per step</div>
+              <p class="text-xs text-slate-500">Adds latency and a new endpoint for logic that is already available in the client-side problem JSON</p>
+            </div>
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-rose-600 mb-1">Rejected: Server-graded step_answers with hash obfuscation</div>
+              <p class="text-xs text-slate-500">Unnecessary complexity — this is a single-user learning tool, not an exam system</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">
+            Affects: backend/models.py (Problem.step_answers), frontend/practice.html (clientAnswersEqual, checkStep, finishSteps)
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — /logbook skill uses Python script for HTML injection rather than direct file editing by Claude -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-008</span>
+              <span class="text-sm font-semibold text-slate-900">/logbook skill uses Python script for HTML injection rather than direct file editing by Claude</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">The <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">/logbook</code> slash command now pipes a JSON entry spec to <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">.claude/scripts/add_logbook_entry.py</code> via stdin. The script owns all HTML generation — fixed template functions, validated insertion point, auto ADR numbering, entry count tracking, and footer updates. Claude only extracts and classifies decisions; it never touches the HTML directly.</p>
+          <div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> Direct HTML editing by an LLM introduces drift across sessions — insertion point errors, inconsistent indentation, missing fields, wrong color classes. A Python script with a fixed schema and single insertion marker guarantees byte-for-byte consistent output regardless of which Claude session runs it.
+          </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-rose-600 mb-1">Rejected: Claude edits HTML directly</div>
+              <p class="text-xs text-slate-500">Formatting drifts between sessions; no validation of required fields; wrong insertion point possible; indentation inconsistencies accumulate.</p>
+            </div>
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-rose-600 mb-1">Rejected: Jinja2/template library</div>
+              <p class="text-xs text-slate-500">Unnecessary dependency for a script this small. Pure Python string building with a fixed function is simpler and has zero install cost.</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">
+            Affects: .claude/commands/logbook.md, .claude/scripts/add_logbook_entry.py → logbook.html
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTRY: DOC — add_logbook_entry.py script created — Python-driven HTML injection -->
+      <div class="entry mb-8 relative" data-tag="doc">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-sky-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">Documentation</span>
+              <span class="text-sm font-semibold text-slate-900">add_logbook_entry.py script created — Python-driven HTML injection</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">Created <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">.claude/scripts/add_logbook_entry.py</code> — a Python script that accepts a JSON entry spec on stdin and injects a correctly formatted HTML entry into <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">logbook.html</code>. Handles ADR auto-numbering (scans existing <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">ADR-NNN</code> patterns and increments), entry count tracking, footer timestamp updates, and all six entry type variants with their correct color families.</p>
+          <div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> Relying on Claude to edit raw HTML directly produces drift — insertion point errors, inconsistent indentation, missing fields. A Python script with a fixed template function and a single validated insertion point guarantees identical output every time, regardless of which session invokes the skill.
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">
+            Affects: .claude/scripts/add_logbook_entry.py → logbook.html (all future /logbook invocations)
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ENTRY: doc — /logbook skill created -->
+      <div class="entry mb-8 relative" data-tag="doc">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-sky-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">Documentation</span>
+              <span class="text-sm font-semibold text-slate-900"><code class="mono text-sm">/logbook</code> skill created — project-scoped Claude Code command</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Created <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">.claude/commands/logbook.md</code> — a project-scoped Claude Code slash command that automates logbook entry creation. When invoked with <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">/logbook</code>, the skill reads <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">logbook.html</code>, scans the conversation for unlogged decisions, classifies each by type (ADR, design, feature, planning, bug, doc), generates properly formatted HTML entries, inserts them at the top of the timeline newest-first, and updates the footer timestamp. Includes a quality checklist to enforce consistency on every invocation.
+          </p>
+          <div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> Manual logbook maintenance drifts — decisions get described inconsistently or skipped entirely. A skill enforces the exact HTML template, ADR numbering, color coding, and portfolio-quality writing voice on every entry, regardless of which session writes it.
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: .claude/commands/logbook.md → logbook.html (all future sessions)</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: doc — agents.md created -->
+      <div class="entry mb-8 relative" data-tag="doc">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-sky-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">Documentation</span>
+              <span class="text-sm font-semibold text-slate-900">Agent instructions created — agents.md</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Created <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">agents.md</code> — the authoritative guide for any AI agent working in this repository. Covers: logbook maintenance rules (what to log, when, how), entry type classification table, ADR numbering sequence (next: ADR-007), stack constraints (no new dependencies without an ADR), code style rules (no explanatory comments, no backwards-compatibility shims), file ownership map, HTML doc visual language spec, and portfolio writing standards.
+          </p>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: agents.md → all future AI agent sessions in this project</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: doc — logbook.html created -->
+      <div class="entry mb-8 relative" data-tag="doc">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-sky-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">Documentation</span>
+              <span class="text-sm font-semibold text-slate-900">Project logbook created — logbook.html</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Created <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">logbook.html</code> — the authoritative, append-only history of every architecture decision, design choice, and bug fix in the project. Implemented as a vertical timeline with six entry types (ADR, Design, Feature, Planning, Bug Fix, Documentation) each with distinct color coding. Includes a live JavaScript filter bar (by tag), an "Adding a new entry" reference block with copy-paste HTML template, and cross-links to all sibling planning docs. The logbook is a portfolio artifact — entries are written for a technical audience who was not in the room.
+          </p>
+          <div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> Without a persistent decision record, architectural choices and their rationale live only in conversation context, which resets between sessions. A human-readable HTML file serves double duty: internal reference for future sessions and a public portfolio artifact on GitHub that demonstrates disciplined engineering practice.
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: logbook.html → all planning docs (cross-linked via nav) → agents.md (maintenance rules)</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: Problem Catalog doc -->
+      <div class="entry mb-8 relative" data-tag="doc">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-sky-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">Documentation</span>
+              <span class="text-sm font-semibold text-slate-900">Problem Catalog created — problems.html</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Created <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">problems.html</code> — a full catalog of all 270 problem variants (15 topics × 6 types × 3 difficulty levels). Specifies exact question wording, answer formats, worked example structure, and difficulty progression for every topic. Functions as the definitive spec for problem generator implementation.
+          </p>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">problems.html → all 15 topics × 6 types × 3 levels</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: Generator Design doc -->
+      <div class="entry mb-8 relative" data-tag="doc">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-sky-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">Documentation</span>
+              <span class="text-sm font-semibold text-slate-900">Generator Design doc created — generator_design.html</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Created <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">generator_design.html</code> — detailed spec for the problem generator architecture. Documents the <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">Problem</code> Pydantic model, the <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">TopicGenerator</code> abstract base class with its 6 required methods, the full generator template, and the <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">GENERATORS</code> registry. Includes rationale for rejecting plain functions and dict-of-lambdas patterns.
+          </p>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">generator_design.html → backend/models.py, backend/problems/*.py</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — Abstract base class for generators -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-006</span>
+              <span class="text-sm font-semibold text-slate-900">Generator pattern: Abstract base class over plain functions or dict-of-lambdas</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            Chose the abstract base class pattern: each topic is a class inheriting from <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">TopicGenerator</code>, with 6 required methods (<code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">gen_multiple_choice</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">gen_fill_blank</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">gen_step_by_step</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">gen_concept_check</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">gen_word_problem</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">gen_explain_it_back</code>). Python raises at startup if any method is missing.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-rose-600 mb-1">Rejected: Plain functions</div>
+              <p class="text-xs text-slate-500">90 separate function names, no enforcement of completeness, harder to share topic-level helpers.</p>
+            </div>
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-rose-600 mb-1">Rejected: Dict of lambdas</div>
+              <p class="text-xs text-slate-500">Unreadable at scale, no IDE autocomplete, no type checking.</p>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: backend/problems/prerequisites.py, calculus.py, linear_algebra.py</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — Pydantic Problem model -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-005</span>
+              <span class="text-sm font-semibold text-slate-900">Single Pydantic model (<code class="mono text-sm">Problem</code>) for all 270 generator outputs</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Every generator returns the same <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">Problem</code> Pydantic model regardless of topic or type. Fields include <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">id</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">topic_id</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">problem_type</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">difficulty</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">question</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">answer</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">choices</code> (optional), <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">steps</code> (optional), <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">worked_example</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">visual_config</code>, and <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">rubric_keys</code>. FastAPI auto-serializes to JSON. Frontend has one parser for all problem types.
+          </p>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: backend/models.py → all generators → FastAPI routes → frontend problem.js</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: Planning — 5 implementation phases -->
+      <div class="entry mb-8 relative" data-tag="planning">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-amber-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full">Planning</span>
+              <span class="text-sm font-semibold text-slate-900">5-phase implementation plan defined</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">Broke the build into 5 sequential phases so each phase produces a working, testable system.</p>
+          <ol class="space-y-1.5 text-sm text-slate-600">
+            <li class="flex gap-2"><span class="mono text-xs text-slate-400 w-4 flex-shrink-0 pt-0.5">1</span><span><strong class="text-slate-800">Core Skeleton</strong> — FastAPI + SQLite + 3 generators (P1, P2, C1). Basic answer loop, no AI, no spaced repetition.</span></li>
+            <li class="flex gap-2"><span class="mono text-xs text-slate-400 w-4 flex-shrink-0 pt-0.5">2</span><span><strong class="text-slate-800">All Problem Types</strong> — all 6 types + KaTeX rendering + hardcoded worked examples.</span></li>
+            <li class="flex gap-2"><span class="mono text-xs text-slate-400 w-4 flex-shrink-0 pt-0.5">3</span><span><strong class="text-slate-800">Spaced Repetition</strong> — SM-2, daily queue, topic unlocking, progress bars.</span></li>
+            <li class="flex gap-2"><span class="mono text-xs text-slate-400 w-4 flex-shrink-0 pt-0.5">4</span><span><strong class="text-slate-800">AI Integration</strong> — Claude API for Feynman grading + analogy generation. Desmos + Three.js visuals.</span></li>
+            <li class="flex gap-2"><span class="mono text-xs text-slate-400 w-4 flex-shrink-0 pt-0.5">5</span><span><strong class="text-slate-800">All Topics + Polish</strong> — all 15 generators, anime.js animations, mobile layout, streak counter.</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- ENTRY: Planning — API routes -->
+      <div class="entry mb-8 relative" data-tag="planning">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-amber-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full">Planning</span>
+              <span class="text-sm font-semibold text-slate-900">Backend API surface finalized — 7 routes</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <div class="space-y-1">
+            <div class="flex gap-3 text-xs items-baseline"><span class="mono bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-medium">GET</span><code class="mono text-slate-600">/topics</code><span class="text-slate-400">— all topics + user unlock status</span></div>
+            <div class="flex gap-3 text-xs items-baseline"><span class="mono bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-medium">GET</span><code class="mono text-slate-600">/due</code><span class="text-slate-400">— today's spaced repetition queue</span></div>
+            <div class="flex gap-3 text-xs items-baseline"><span class="mono bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-medium">GET</span><code class="mono text-slate-600">/problem/{"{topic_id}"}</code><span class="text-slate-400">— generate a fresh problem</span></div>
+            <div class="flex gap-3 text-xs items-baseline"><span class="mono bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-medium">POST</span><code class="mono text-slate-600">/answer</code><span class="text-slate-400">— submit answer → result + SM-2 update</span></div>
+            <div class="flex gap-3 text-xs items-baseline"><span class="mono bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-medium">POST</span><code class="mono text-slate-600">/explain</code><span class="text-slate-400">— submit Feynman explanation → AI grade + rubric</span></div>
+            <div class="flex gap-3 text-xs items-baseline"><span class="mono bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-medium">GET</span><code class="mono text-slate-600">/explanation/{"{problem_id}"}</code><span class="text-slate-400">— fetch 3-layer wrong-answer explanation</span></div>
+            <div class="flex gap-3 text-xs items-baseline"><span class="mono bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-medium">GET</span><code class="mono text-slate-600">/progress</code><span class="text-slate-400">— topic mastery stats</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTRY: Planning — file structure -->
+      <div class="entry mb-8 relative" data-tag="planning">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-amber-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full">Planning</span>
+              <span class="text-sm font-semibold text-slate-900">File structure decided — backend/ + frontend/ split</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 mb-3">Clean separation: backend Python lives in <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">backend/</code>, frontend static files in <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">frontend/</code>. Problem generators split by track into three files.</p>
+          <pre class="mono text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-4 leading-6 overflow-x-auto">backend/
+  main.py               FastAPI app, all routes
+  database.py           SQLite setup, schema, queries
+  spaced_repetition.py  SM-2 algorithm
+  ai_grader.py          Claude API — grading + analogies
+  models.py             Pydantic Problem model
+  problems/
+    prerequisites.py    Generators P1–P5
+    calculus.py         Generators C1–C5
+    linear_algebra.py   Generators L1–L5
+frontend/
+  index.html            Dashboard / topic selector
+  practice.html         Problem practice page
+  review.html           Wrong-answer review page
+  js/
+    app.js              Routing, global state
+    problem.js          Renders problem types
+    explanation.js      3-layer wrong-answer reveal
+    sr_queue.js         Due card queue</pre>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — Wrong-answer 3-layer feedback -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-004</span>
+              <span class="text-sm font-semibold text-slate-900">Wrong-answer UX: show all 3 layers simultaneously, never gate them</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            When a user gets an answer wrong, all three explanation layers appear together rather than in sequence. The three layers are: <strong class="text-slate-800">Visual</strong> (Desmos / Three.js rendered with the exact problem values), <strong class="text-slate-800">Worked Example</strong> (step-by-step with plain-English narration at each step), and <strong class="text-slate-800">Analogy</strong> (Claude-generated, grounded in something tangible).
+          </p>
+          <div class="bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> Gating layers behind "I still don't get it" buttons adds friction without educational benefit. A learner who gets it immediately can scroll past; one who is lost gets everything at once.
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: frontend/explanation.js, backend/ai_grader.py, GET /explanation/{"{id}"}</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — SM-2 spaced repetition -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-003</span>
+              <span class="text-sm font-semibold text-slate-900">Spaced repetition: SM-2 algorithm implemented in pure Python</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            Using SM-2 — the same algorithm that powers Anki. Implemented in Python (<code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">spaced_repetition.py</code>) rather than a third-party library so it's transparent and debuggable. Each card (problem) tracks <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">interval</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">ease_factor</code>, <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">next_review</code>, and <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">last_quality</code> (0–5). Wrong answers reset interval to 1; correct-but-unsure grows interval slowly; confident correct grows it fast.
+          </p>
+          <div class="bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> SM-2 is battle-tested and well-understood. No external dependency needed — the algorithm is ~20 lines of Python. Missed cards resurface quickly, mastered cards space out, which is the core retention mechanic.
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: backend/spaced_repetition.py → POST /answer → GET /due</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — AI grading with Claude -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-002</span>
+              <span class="text-sm font-semibold text-slate-900">AI layer: Claude API (claude-sonnet-4-6) for Feynman grading + analogy generation</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            Claude API used for two distinct tasks: (1) grading Feynman "explain it back" answers — checking conceptual correctness against a rubric of key ideas, returning which ideas the student hit or missed; (2) generating real-world analogies for wrong-answer explanations, grounded in concrete everyday experience. Key is <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">claude-sonnet-4-6</code> — fast enough for interactive use, smart enough for nuanced concept grading.
+          </p>
+          <div class="bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> Rule-based grading can't evaluate free-text conceptual explanations. Claude can assess whether a student truly understands (not just recites a formula) and generate tailored analogies rather than generic canned text.
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: backend/ai_grader.py, POST /explain, GET /explanation/{"{id}"} · Requires: ANTHROPIC_API_KEY in .env</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: ADR — Core stack -->
+      <div class="entry mb-8 relative" data-tag="adr">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-indigo-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">Architecture Decision</span>
+              <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mono">ADR-001</span>
+              <span class="text-sm font-semibold text-slate-900">Core stack: FastAPI + SQLite backend, Vanilla JS + Tailwind frontend (no build step)</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            Chose the minimum viable stack. Backend: FastAPI (Python) for async-ready routes + sqlite3 for zero-setup file-based storage. Frontend: Vanilla JS + Tailwind CDN — no Node.js, no bundler, no framework. Math rendering: KaTeX (browser, no server). Graphs: Desmos embed (calculus) + Three.js (vectors/matrices). Animations: anime.js.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+            <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 text-xs text-emerald-700"><strong>FastAPI over Flask/Django:</strong> async support, auto Swagger docs, Pydantic integration out of the box.</div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 text-xs text-emerald-700"><strong>SQLite over Postgres:</strong> zero setup, file-based, perfect for a single-user learning tool. No migrations needed.</div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 text-xs text-emerald-700"><strong>Vanilla JS over React/Vue:</strong> no build step means the code is exactly what runs. Easy to read, no framework churn.</div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 text-xs text-emerald-700"><strong>Tailwind CDN over custom CSS:</strong> fast iteration, consistent spacing, readable utility classes in HTML.</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Constraint:</strong> No framework additions without explicit agreement. Stack stays minimal unless a new requirement can't be met without one.
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">Affects: entire project · New dependencies require explicit decision</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: Design — Curriculum structure -->
+      <div class="entry mb-8 relative" data-tag="design">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-violet-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-violet-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-violet-100 text-violet-700 px-2.5 py-0.5 rounded-full">Design</span>
+              <span class="text-sm font-semibold text-slate-900">Curriculum structure: 15 topics across 3 tracks (P, C, L)</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">10 topics (15 total counting both tracks sharing the P base). Prerequisites (P1–P5) are shared by both Calculus 1 and Linear Algebra 1 tracks. Topics unlock in strict order within each track.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <div class="font-semibold text-amber-600 mb-1.5">Prerequisites (Shared)</div>
+              <div class="space-y-1 text-slate-600">
+                <div><span class="mono text-slate-400">P1</span> Arithmetic &amp; Fractions</div>
+                <div><span class="mono text-slate-400">P2</span> Algebra I</div>
+                <div><span class="mono text-slate-400">P3</span> Algebra II</div>
+                <div><span class="mono text-slate-400">P4</span> Trigonometry</div>
+                <div><span class="mono text-slate-400">P5</span> Pre-Calculus</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold text-indigo-600 mb-1.5">Calculus 1</div>
+              <div class="space-y-1 text-slate-600">
+                <div><span class="mono text-slate-400">C1</span> Limits</div>
+                <div><span class="mono text-slate-400">C2</span> Derivatives</div>
+                <div><span class="mono text-slate-400">C3</span> Applications</div>
+                <div><span class="mono text-slate-400">C4</span> Integrals</div>
+                <div><span class="mono text-slate-400">C5</span> FTC</div>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold text-emerald-600 mb-1.5">Linear Algebra 1</div>
+              <div class="space-y-1 text-slate-600">
+                <div><span class="mono text-slate-400">L1</span> Vectors</div>
+                <div><span class="mono text-slate-400">L2</span> Systems</div>
+                <div><span class="mono text-slate-400">L3</span> Matrices</div>
+                <div><span class="mono text-slate-400">L4</span> Determinants</div>
+                <div><span class="mono text-slate-400">L5</span> Eigenvalues</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTRY: Design — 6 problem types + Feynman emphasis -->
+      <div class="entry mb-8 relative" data-tag="design">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-violet-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-violet-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-violet-100 text-violet-700 px-2.5 py-0.5 rounded-full">Design</span>
+              <span class="text-sm font-semibold text-slate-900">6 problem types per topic — including Feynman "explain it back" as a first-class type</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">All 6 types appear for every topic (270 total variants). Emphasis on deep understanding over pattern matching — word problems don't spoon-feed the setup; Feynman problems require genuine conceptual explanation, not formula recitation.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-600">
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-2.5">Multiple Choice — recognition &amp; elimination</div>
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-2.5">Fill-in-the-Blank — numeric/symbolic, tolerance-checked</div>
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-2.5">Step-by-Step — each step gated, catches where understanding breaks</div>
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-2.5">Concept Check — true/false + "why" — tests the why, not the how</div>
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-2.5">Word Problem — applied, no setup spoon-fed</div>
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-2.5">Explain It Back — AI-graded free-text Feynman explanation</div>
+          </div>
+          <div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800">
+            <strong>Rationale:</strong> User is a beginner (shaky algebra/trig) who wants deep understanding. Pattern-matching practice without understanding is the failure mode this tool is explicitly designed to prevent.
+          </div>
+        </div>
+      </div>
+
+      <!-- ENTRY: Doc — plan.html created -->
+      <div class="entry mb-8 relative" data-tag="doc">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-sky-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-sky-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">Documentation</span>
+              <span class="text-sm font-semibold text-slate-900">Implementation plan created — plan.html</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Created <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">plan.html</code> — the top-level implementation reference covering stack, curriculum, problem types, wrong-answer UX, SM-2 spaced repetition algorithm, file structure, API routes, and the 5-phase implementation roadmap. Light Tailwind theme with Inter + JetBrains Mono. Used as the source of truth for the whole project direction.
+          </p>
+          <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono">plan.html → top-level project reference</div>
+        </div>
+      </div>
+
+      <!-- ENTRY: Planning — Project inception -->
+      <div class="entry mb-8 relative" data-tag="planning">
+        <div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow-sm"></div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-amber-300 transition-colors">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full">Planning</span>
+              <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-semibold">Project Start</span>
+              <span class="text-sm font-semibold text-slate-900">Project inception — Math Training Tool</span>
+            </div>
+            <time class="text-xs mono text-slate-400 whitespace-nowrap">2026-06-25</time>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            Scoped and kicked off a math practice web app targeting Calculus 1 and Linear Algebra 1 from scratch. User is a beginner with shaky algebra/trig foundations. The core thesis: deep understanding over pattern-matching. Memorizing procedures fails when problems change shape; understanding the why means any variant is solvable.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-slate-500 mb-1">Personal goal</div>
+              <p class="text-xs text-slate-600">Learning tool for Austin — genuine conceptual mastery of the math prerequisites through Calc 1 + Linear Algebra 1.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-3">
+              <div class="text-xs font-semibold text-slate-500 mb-1">Portfolio goal</div>
+              <p class="text-xs text-slate-600">Public GitHub portfolio project — demonstrates FastAPI, SQLite, Vanilla JS, AI grading, spaced repetition, and KaTeX integration.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           BUG ENTRIES SECTION — empty at project start
+           ================================================================ -->
+      <div class="relative mb-4 mt-12">
+        <div class="flex items-center gap-3">
+          <div class="absolute -left-[1.3rem] w-3.5 h-3.5 rounded-full bg-slate-300 border-2 border-white"></div>
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider pl-1">No bugs logged yet — project in planning phase</span>
+        </div>
+      </div>
+
+    </div>
+    <!-- end timeline -->
+
+    <!-- How to add an entry -->
+    <div class="mt-16 border border-dashed border-slate-300 rounded-xl p-6 bg-white">
+      <h2 class="text-sm font-semibold text-slate-700 mb-2">Adding a new logbook entry</h2>
+      <p class="text-xs text-slate-500 mb-4">
+        Copy this block, fill in the fields, and paste it at the <strong>top</strong> of the timeline (just below the <code class="mono bg-slate-100 px-1 rounded">ENTRIES</code> comment). Always newest-first. The <code class="mono bg-slate-100 px-1 rounded">data-tag</code> attribute must be one of: <code class="mono bg-slate-100 px-1 rounded">adr</code>, <code class="mono bg-slate-100 px-1 rounded">design</code>, <code class="mono bg-slate-100 px-1 rounded">feature</code>, <code class="mono bg-slate-100 px-1 rounded">planning</code>, <code class="mono bg-slate-100 px-1 rounded">bug</code>, <code class="mono bg-slate-100 px-1 rounded">doc</code>.
+      </p>
+      <pre class="mono text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-4 overflow-x-auto leading-6">&lt;!-- ENTRY: [TYPE] — [short description] --&gt;
+&lt;div class="entry mb-8 relative" data-tag="[TAG]"&gt;
+  &lt;div class="absolute -left-[1.4rem] top-1.5 w-4 h-4 rounded-full bg-[COLOR]-500 border-2 border-white shadow-sm"&gt;&lt;/div&gt;
+  &lt;div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-[COLOR]-300 transition-colors"&gt;
+    &lt;div class="flex items-start justify-between gap-3 mb-3"&gt;
+      &lt;div class="flex items-center gap-2 flex-wrap"&gt;
+        &lt;span class="text-xs font-semibold bg-[COLOR]-100 text-[COLOR]-700 px-2.5 py-0.5 rounded-full"&gt;[Label]&lt;/span&gt;
+        &lt;span class="text-sm font-semibold text-slate-900"&gt;[Title]&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;time class="text-xs mono text-slate-400 whitespace-nowrap"&gt;YYYY-MM-DD&lt;/time&gt;
+    &lt;/div&gt;
+    &lt;p class="text-sm text-slate-600 leading-relaxed"&gt;[Description]&lt;/p&gt;
+    &lt;!-- Optional rationale box: --&gt;
+    &lt;div class="mt-3 bg-amber-50 border border-amber-100 rounded-lg p-3 text-xs text-amber-800"&gt;
+      &lt;strong&gt;Rationale:&lt;/strong&gt; [Why this decision was made]
+    &lt;/div&gt;
+    &lt;!-- Optional bug fix details: --&gt;
+    &lt;div class="mt-3 bg-rose-50 border border-rose-100 rounded-lg p-3 text-xs text-rose-800"&gt;
+      &lt;strong&gt;Root cause:&lt;/strong&gt; [What caused the bug]&lt;br&gt;
+      &lt;strong&gt;Fix:&lt;/strong&gt; [What was changed]&lt;br&gt;
+      &lt;strong&gt;File:&lt;/strong&gt; &lt;code class="mono"&gt;path/to/file.py:line_number&lt;/code&gt;
+    &lt;/div&gt;
+    &lt;div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400 mono"&gt;Affects: [files / routes / components]&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Color guide: adr=indigo, design=violet, feature=emerald, planning=amber, bug=rose, doc=sky --&gt;</pre>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-slate-200 pt-6 pb-4 flex items-center justify-between text-xs text-slate-400">
+      <span>Math Training Tool — Project Logbook</span>
+      <span class="mono">Last updated: 2026-06-27 · 25 entries</span>
+    </footer>
+
+  </main>
+
+  <script>
+    // Filter logic
+    let current = 'all';
+
+    function filter(tag) {
+      current = tag;
+
+      // Update button states
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.tag === tag;
+        btn.classList.toggle('active', isActive);
+        btn.style.opacity = isActive ? '1' : '0.6';
+      });
+
+      // Show/hide entries
+      document.querySelectorAll('.entry').forEach(entry => {
+        const match = tag === 'all' || entry.dataset.tag === tag;
+        entry.classList.toggle('hidden-entry', !match);
+      });
+    }
+
+    // Init: all active
+    document.querySelector('[data-tag="all"]').style.opacity = '1';
+  </script>
+
+</body>
+</html>

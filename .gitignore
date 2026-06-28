@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Database (runtime data — not for version control)
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets
+.env
+
+# Runtime event queues (local only)
+bug_queue.jsonl
+error_queue.jsonl
+
+# Local AI tool state
+.claude/
+.lavish/

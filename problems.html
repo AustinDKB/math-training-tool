@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Training Tool — Problem Catalog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chevron { transform: rotate(90deg); }
+    .chevron { transition: transform 0.15s ease; display: inline-block; }
+    td, th { vertical-align: top; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">M</div>
+        <span class="font-semibold text-slate-900">Math Training Tool</span>
+        <span class="text-slate-300">·</span>
+        <span class="text-sm text-slate-500">Problem Catalog</span>
+      </div>
+      <nav class="flex items-center gap-5 text-xs text-slate-400">
+        <a href="plan.html" class="hover:text-indigo-600 transition-colors">Plan</a>
+        <a href="generator_design.html" class="hover:text-indigo-600 transition-colors">Generator Design</a>
+        <a href="logbook.html" class="hover:text-indigo-600 transition-colors font-medium text-slate-500">Logbook</a>
+        <span class="mono text-slate-300">15 topics · 6 types · 3 levels</span>
+      </nav>
+    </div>
+  </header>
+
+  <div class="max-w-6xl mx-auto px-6 py-10 flex gap-8">
+
+    <!-- Sidebar TOC -->
+    <aside class="w-48 flex-shrink-0 hidden lg:block">
+      <div class="sticky top-20 space-y-4 text-sm">
+        <div>
+          <div class="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-2">Prerequisites</div>
+          <ul class="space-y-1">
+            <li><a href="#p1" class="text-slate-500 hover:text-slate-900">P1 — Arithmetic</a></li>
+            <li><a href="#p2" class="text-slate-500 hover:text-slate-900">P2 — Algebra I</a></li>
+            <li><a href="#p3" class="text-slate-500 hover:text-slate-900">P3 — Algebra II</a></li>
+            <li><a href="#p4" class="text-slate-500 hover:text-slate-900">P4 — Trigonometry</a></li>
+            <li><a href="#p5" class="text-slate-500 hover:text-slate-900">P5 — Pre-Calculus</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-indigo-600 uppercase tracking-wider mb-2">Calculus 1</div>
+          <ul class="space-y-1">
+            <li><a href="#c1" class="text-slate-500 hover:text-slate-900">C1 — Limits</a></li>
+            <li><a href="#c2" class="text-slate-500 hover:text-slate-900">C2 — Derivatives</a></li>
+            <li><a href="#c3" class="text-slate-500 hover:text-slate-900">C3 — Applications</a></li>
+            <li><a href="#c4" class="text-slate-500 hover:text-slate-900">C4 — Integrals</a></li>
+            <li><a href="#c5" class="text-slate-500 hover:text-slate-900">C5 — FTC</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-2">Linear Algebra</div>
+          <ul class="space-y-1">
+            <li><a href="#l1" class="text-slate-500 hover:text-slate-900">L1 — Vectors</a></li>
+            <li><a href="#l2" class="text-slate-500 hover:text-slate-900">L2 — Systems</a></li>
+            <li><a href="#l3" class="text-slate-500 hover:text-slate-900">L3 — Matrices</a></li>
+            <li><a href="#l4" class="text-slate-500 hover:text-slate-900">L4 — Determinants</a></li>
+            <li><a href="#l5" class="text-slate-500 hover:text-slate-900">L5 — Eigenvalues</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="flex-1 min-w-0 space-y-14">
+
+      <!-- Difficulty key -->
+      <section>
+        <h1 class="text-3xl font-bold text-slate-900 mb-3">Problem Catalog</h1>
+        <p class="text-slate-500 mb-6 max-w-2xl">Every topic has 18 problem variants: 6 types × 3 difficulty levels. The generator randomizes values within each variant. Descriptions below define what changes between difficulties and give a concrete example of each.</p>
+        <div class="flex flex-wrap gap-3">
+          <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
+            <span class="text-sm font-medium text-emerald-800">Easy</span>
+            <span class="text-xs text-emerald-600">Direct application, 1–2 steps, small numbers</span>
+          </div>
+          <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500 flex-shrink-0"></span>
+            <span class="text-sm font-medium text-amber-800">Medium</span>
+            <span class="text-xs text-amber-600">Requires combining 2–3 concepts, moderate complexity</span>
+          </div>
+          <div class="flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0"></span>
+            <span class="text-sm font-medium text-rose-800">Hard</span>
+            <span class="text-xs text-rose-600">Multi-step, edge cases, requires synthesis or modelling</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────────────── PREREQUISITES ─────────────────── -->
+      <section>
+        <div class="flex items-center gap-3 mb-6">
+          <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+          <h2 class="text-xl font-bold text-slate-900">Prerequisites</h2>
+        </div>
+        <div class="space-y-4">
+
+          <!-- P1 -->
+          <div id="p1" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details open>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded">P1</span>
+                  <span class="font-semibold text-slate-900">Arithmetic &amp; Fractions</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700 w-1/3">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700 w-1/3">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700 w-1/3">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Compute a/b + c/d with small denominators (e.g. 1/2 + 1/4). Four options; two plausible wrong answers use common LCD mistakes.</td>
+                      <td class="px-4 py-3 text-slate-600">PEMDAS expression with parentheses, exponent, and fraction (e.g. 2 + 3×(4−1)²). Distractors reflect skipped steps.</td>
+                      <td class="px-4 py-3 text-slate-600">Multi-step percent/ratio: "56 is what percent of 80?" Distractors reflect reversals (80/56×100) and off-by-one errors.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Evaluate a simple arithmetic expression: "12 × 5 / 4 − 3 = ___". Integer answer required.</td>
+                      <td class="px-4 py-3 text-slate-600">Convert improper fraction to mixed number: "Convert 17/5: ___". Accept "3 2/5" or "3.4".</td>
+                      <td class="px-4 py-3 text-slate-600">Ratio problem: "A map uses 1 cm : 25 km. Two cities are 7.4 cm apart. Distance in km: ___".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Add two fractions with unlike denominators. Steps: (1) find LCD, (2) convert both, (3) add numerators, (4) simplify.</td>
+                      <td class="px-4 py-3 text-slate-600">Evaluate full PEMDAS expression. Steps enforce correct order: exponent → multiply → add.</td>
+                      <td class="px-4 py-3 text-slate-600">Unit-rate word problem across 4 steps: identify rate, set up proportion, solve, check units.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">True/False: "Multiplying two proper fractions always gives a smaller result than either fraction." Explain your answer.</td>
+                      <td class="px-4 py-3 text-slate-600">"Why does dividing by 1/2 give the same result as multiplying by 2?" (reciprocal rule reasoning)</td>
+                      <td class="px-4 py-3 text-slate-600">"Why does 0.999… equal exactly 1, not just something close to 1?" (limits intuition)</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Pizza scenario: "You have 3/4 of a pizza. You eat 1/3 of what's left. How much is left?"</td>
+                      <td class="px-4 py-3 text-slate-600">Speed/distance: "A car travels 245 miles at 60 mph. How long does the trip take?" (non-integer answer)</td>
+                      <td class="px-4 py-3 text-slate-600">Two-train problem: trains 420 mi apart, speeds 65 and 75 mph, heading toward each other. When and where do they meet?</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"In your own words, what does a fraction represent? Give a real example." Rubric: part-of-whole, numerator role, denominator role.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain why the order of operations is necessary. What would go wrong without it?" Rubric: ambiguity, convention, example.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the difference between a ratio and a fraction, and when each is more useful." Rubric: comparison vs part-of-whole, example of each.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- P2 -->
+          <div id="p2" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded">P2</span>
+                  <span class="font-semibold text-slate-900">Algebra I — Equations &amp; Inequalities</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Solve 2x + 3 = 11. Distractors: forgot to divide, subtracted wrong sign.</td>
+                      <td class="px-4 py-3 text-slate-600">Solve a 2×2 system by substitution. Distractors reflect sign errors in substitution.</td>
+                      <td class="px-4 py-3 text-slate-600">Solve |2x − 5| = 9. Four options including the two valid solutions and two partial answers.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Evaluate 3x² − 2x + 1 at x = −2. Integer answer.</td>
+                      <td class="px-4 py-3 text-slate-600">Solve 3(x − 4) ≥ 2x + 1. Answer as inequality: "x ≥ ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Factor completely: x² − 5x − 14 = ___. Accept "(x−7)(x+2)".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Solve a 2-step linear equation. Steps: (1) move constants, (2) divide. Each step is checked.</td>
+                      <td class="px-4 py-3 text-slate-600">Solve a 2×2 system by elimination. Steps: (1) scale one equation, (2) add to eliminate, (3) solve for one variable, (4) back-substitute.</td>
+                      <td class="px-4 py-3 text-slate-600">Factor a trinomial ax² + bx + c (a≠1) using the AC method across 5 steps.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">True/False: "If x² = 9, then x must equal 3." Explain the flaw.</td>
+                      <td class="px-4 py-3 text-slate-600">"When solving an inequality, why must you flip the sign when multiplying by a negative number?"</td>
+                      <td class="px-4 py-3 text-slate-600">"A system of 2 equations can have 0, 1, or infinitely many solutions. Explain geometrically why each is possible."</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Age problem: "Maria is twice as old as her brother. In 5 years their ages sum to 34. How old is Maria now?"</td>
+                      <td class="px-4 py-3 text-slate-600">Mixture problem: "How many liters of 30% acid and 70% acid solutions make 10L of 50% solution?"</td>
+                      <td class="px-4 py-3 text-slate-600">Profit/loss: "A store marks up items 40% then gives a 15% coupon. What is the net percent change from cost?"</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"What does it mean to solve an equation? What are you actually finding?" Rubric: variable, balance, solution set.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the substitution method for solving systems. Why does substituting one equation into another work?" Rubric: equivalence, reducing unknowns.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what factoring a polynomial means and why it helps you find the roots." Rubric: zero-product property, factors, roots connection.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- P3 -->
+          <div id="p3" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded">P3</span>
+                  <span class="font-semibold text-slate-900">Algebra II — Functions, Logs &amp; Quadratics</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Evaluate f(g(x)) at a specific x. Given f(x)=2x+1, g(x)=x². Distractors swap order or forget squaring.</td>
+                      <td class="px-4 py-3 text-slate-600">Solve log₂(x+3) = 4. Distractors: forget to convert, add instead of exponentiate.</td>
+                      <td class="px-4 py-3 text-slate-600">Find the domain of f(x) = √(x²−5x+6). Requires factoring under radical ≥ 0.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Use quadratic formula: solve x² − 5x + 6 = 0. "Solutions: ___ and ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Complete the square: rewrite x² + 6x + 5 in vertex form. "f(x) = (x + ___)² + ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Solve 2·3^(x−1) = 54. "x = ___". Requires log to solve.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Apply quadratic formula step by step: (1) identify a,b,c, (2) compute discriminant, (3) compute ±√, (4) divide.</td>
+                      <td class="px-4 py-3 text-slate-600">Complete the square on ax² + bx + c: (1) factor a, (2) add/subtract (b/2)², (3) write as (x+h)², (4) simplify k.</td>
+                      <td class="px-4 py-3 text-slate-600">Find the inverse of f(x) = (2x+3)/(x−1): (1) swap x/y, (2) multiply out, (3) isolate y, (4) state domain restriction.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"True or False: f(g(x)) always equals g(f(x))." Give a counterexample if false.</td>
+                      <td class="px-4 py-3 text-slate-600">"What does the discriminant (b²−4ac) tell you before you even solve the quadratic?"</td>
+                      <td class="px-4 py-3 text-slate-600">"Why must an inverse function be one-to-one? What fails if it isn't?" Rubric: vertical/horizontal line test, non-uniqueness.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Projectile: "h(t) = −16t² + 64t. When does the ball hit the ground?"</td>
+                      <td class="px-4 py-3 text-slate-600">Exponential growth: "$1000 invested at 5% compounded annually. When does it double?"</td>
+                      <td class="px-4 py-3 text-slate-600">Revenue: "R(x) = −2x² + 120x. Find the price that maximizes revenue and the maximum revenue."</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain function notation: what does f(3) mean and how is it different from f times 3?" Rubric: input, output, mapping.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a logarithm is. How does log₂(8) = 3 make sense?" Rubric: inverse of exponent, base, exponent it takes.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain why quadratics can have 0, 1, or 2 real solutions and what the vertex has to do with it." Rubric: parabola, axis, discriminant sign.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- P4 -->
+          <div id="p4" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded">P4</span>
+                  <span class="font-semibold text-slate-900">Trigonometry</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Unit circle recall: "What is sin(3π/2)?" Distractors include cos of same angle and adjacent quadrant values.</td>
+                      <td class="px-4 py-3 text-slate-600">Solve 2sin(x) − 1 = 0 on [0, 2π]. Distractors give only one solution or wrong quadrant.</td>
+                      <td class="px-4 py-3 text-slate-600">Simplify (1 − cos²x)/sin(x) using Pythagorean identities. Distractors are common algebraic missteps.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Right triangle: hyp=13, opp=5. "sin(θ) = ___, cos(θ) = ___". Exact fractions.</td>
+                      <td class="px-4 py-3 text-slate-600">Given sin(x) = 3/5 in QI, find cos(x) using Pythagorean identity. "cos(x) = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Use law of cosines to find side c: a=7, b=10, C=60°. "c = ___". Exact or decimal.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Find all 6 trig functions of an angle given one ratio and quadrant. Steps: (1) draw reference triangle, (2) find missing side, (3–6) state each ratio.</td>
+                      <td class="px-4 py-3 text-slate-600">Prove a trig identity step by step, working from one side only. E.g. tan²x + 1 = sec²x.</td>
+                      <td class="px-4 py-3 text-slate-600">Law of sines ambiguous case (SSA): (1) compute sin(B), (2) check if two triangles possible, (3) find both, (4) state which are valid.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"Why is sin(θ) negative in the third quadrant?" Rubric: y-coordinate on unit circle, reference angle.</td>
+                      <td class="px-4 py-3 text-slate-600">"Trig functions are periodic. What does that mean, and why does sin have period 2π?"</td>
+                      <td class="px-4 py-3 text-slate-600">"Why does tan(90°) not exist? What happens geometrically on the unit circle?"</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Shadow problem: "A flagpole casts a 15 m shadow when the sun is at 35°. How tall is the pole?"</td>
+                      <td class="px-4 py-3 text-slate-600">Navigation: "A ship sails 40 km due east then 30 km N30°E. How far from the start?"</td>
+                      <td class="px-4 py-3 text-slate-600">Surveying: two observers at known distance measure angles of elevation to a mountain peak. Find the peak's height.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what the unit circle is and why we use it to define sine and cosine." Rubric: radius=1, coordinate = (cos,sin), all angles.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a trig identity is and why sin²x + cos²x = 1 is considered fundamental." Rubric: Pythagorean theorem, always true, derives others.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the difference between sin⁻¹(x) as an inverse function vs 1/sin(x). Why does this distinction matter?" Rubric: arcsin, restricted domain, reciprocal vs inverse.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- P5 -->
+          <div id="p5" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded">P5</span>
+                  <span class="font-semibold text-slate-900">Pre-Calculus — Limits Intuition &amp; Sequences</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Find the next term in a geometric sequence (e.g. 3, 6, 12, 24, ___). Distractors include arithmetic pattern and wrong ratio.</td>
+                      <td class="px-4 py-3 text-slate-600">From a table of f(x) near x=2, estimate lim f(x). Distractors include f(2) itself and one-sided limit.</td>
+                      <td class="px-4 py-3 text-slate-600">Identify holes/asymptotes of f(x) = (x²−4)/(x−2). Distractors mix holes with asymptotes.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Arithmetic sequence: a₁=3, d=5. "a₁₀ = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Piecewise function: evaluate f(−3) and f(2) given a 2-branch piecewise. Two blanks.</td>
+                      <td class="px-4 py-3 text-slate-600">Find the sum of an infinite geometric series: 6 + 2 + 2/3 + … "Sum = ___". (requires |r|&lt;1 check)</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Find common ratio of geometric sequence and write the nth term formula. 3 steps.</td>
+                      <td class="px-4 py-3 text-slate-600">Analyze a rational function: (1) factor numerator and denominator, (2) identify holes (common factors), (3) identify vertical asymptotes, (4) find horizontal asymptote.</td>
+                      <td class="px-4 py-3 text-slate-600">Prove a geometric series sum formula using partial sums and the telescoping method. 5 steps.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"True/False: A sequence and a series are the same thing." Explain the difference.</td>
+                      <td class="px-4 py-3 text-slate-600">"What is the difference between a hole and a vertical asymptote in a rational function graph?"</td>
+                      <td class="px-4 py-3 text-slate-600">"Can a function have a limit at x=a even if f(a) is undefined? Give an example and explain why."</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Savings: "You save $100 the first week and increase by $25 each week. How much total after 10 weeks?"</td>
+                      <td class="px-4 py-3 text-slate-600">Bouncing ball: "A ball dropped from 8 m bounces 75% of previous height. Total distance traveled?"</td>
+                      <td class="px-4 py-3 text-slate-600">Drug dosing: "A patient takes 200 mg daily; 30% remains in blood after each day. Steady-state amount?"</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the difference between an arithmetic and geometric sequence with an example of each." Rubric: constant difference vs ratio, formula, real example.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a limit is intuitively. What does lim(x→2) f(x) = 5 actually mean?" Rubric: approaching not arriving, left/right, value vs existence.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain why some infinite series have a finite sum and others don't. What determines convergence?" Rubric: partial sums, |r|&lt;1, divergence idea.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─────────────────── CALCULUS 1 ─────────────────── -->
+      <section>
+        <div class="flex items-center gap-3 mb-6">
+          <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+          <h2 class="text-xl font-bold text-slate-900">Calculus 1</h2>
+        </div>
+        <div class="space-y-4">
+
+          <!-- C1 -->
+          <div id="c1" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded">C1</span>
+                  <span class="font-semibold text-slate-900">Limits</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">lim(x→3) of a polynomial — direct substitution works. Distractors include wrong substitution and f(3) vs limit confusion.</td>
+                      <td class="px-4 py-3 text-slate-600">lim(x→2) (x²−4)/(x−2) — factor and cancel. Distractors include 0/0 as "undefined" and value after wrong cancellation.</td>
+                      <td class="px-4 py-3 text-slate-600">lim(x→∞) (3x²−x)/(5x²+2) — divide by highest power. Distractors include forgetting to divide denominator, and infinite limits.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Read a graph: given a graph with labeled points, "lim(x→1⁻) f(x) = ___, lim(x→1⁺) f(x) = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">lim(x→0) sin(3x)/(2x) — uses lim(θ→0) sin(θ)/θ = 1. "Answer: ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Apply L'Hôpital's rule to lim(x→0) (e^x − 1)/x. "Answer: ___". Must apply rule correctly.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Evaluate a limit by factoring: (1) identify 0/0 form, (2) factor numerator, (3) cancel, (4) substitute.</td>
+                      <td class="px-4 py-3 text-slate-600">Limit at infinity of rational: (1) identify highest degree, (2) divide all terms, (3) take limit of each term, (4) simplify.</td>
+                      <td class="px-4 py-3 text-slate-600">L'Hôpital's rule (multiple applications): (1) verify indeterminate form, (2) differentiate top, (3) differentiate bottom, (4) re-evaluate, (5) repeat if needed.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"True/False: If lim(x→a) f(x) = L, then f(a) = L." Provide a counterexample.</td>
+                      <td class="px-4 py-3 text-slate-600">"What does it mean for a two-sided limit to exist? What must the one-sided limits do?"</td>
+                      <td class="px-4 py-3 text-slate-600">"When can you apply L'Hôpital's rule? What happens if you apply it when the form is not indeterminate?"</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Average velocity: "Position s(t) = t² + 2t. Find average velocity on [1, 1.1], [1, 1.01], [1, 1.001]. What does it approach?"</td>
+                      <td class="px-4 py-3 text-slate-600">Concentration: "C(t) = 100/(t+1). Find lim(t→∞) C(t) and interpret what it means for a chemical reaction."</td>
+                      <td class="px-4 py-3 text-slate-600">Population model: "P(t) = 500t/(t+10). As t→∞, what is the carrying capacity? Explain the model's assumption."</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the difference between lim(x→a) f(x) and f(a). Can they differ? Give an example." Rubric: hole, removable discontinuity, distinction.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what an indeterminate form like 0/0 means, and why you can't just say the answer is 1." Rubric: both top and bottom approaching 0, race, not determined by form alone.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the Squeeze Theorem in plain English and give an intuitive example of when you'd use it." Rubric: upper/lower bound, both converge, conclusion.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- C2 -->
+          <div id="c2" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded">C2</span>
+                  <span class="font-semibold text-slate-900">Derivatives</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Differentiate f(x) = 4x³ − 2x + 7 (power rule). Distractors include forgetting constant rule and wrong exponent drop.</td>
+                      <td class="px-4 py-3 text-slate-600">Differentiate f(x) = x²·sin(x) (product rule). Distractors use sum rule incorrectly.</td>
+                      <td class="px-4 py-3 text-slate-600">Find dy/dx implicitly for x² + y² = 25. Distractors forget to apply chain rule to y².</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Find f'(x) for f(x) = 3x⁴ − 5x² + 2. "f'(x) = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Apply chain rule: f(x) = sin(x³). "f'(x) = ___". Must show outer × inner.</td>
+                      <td class="px-4 py-3 text-slate-600">Find the equation of the tangent line to f(x) = eˣ·ln(x) at x = 1. "y = ___".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Apply the definition of derivative (limit definition) to f(x) = x²: (1) write limit, (2) expand, (3) simplify, (4) take limit.</td>
+                      <td class="px-4 py-3 text-slate-600">Differentiate quotient with chain rule inside: (1) identify u,v, (2) apply quotient rule, (3) apply chain rule to numerator, (4) simplify.</td>
+                      <td class="px-4 py-3 text-slate-600">Implicit differentiation on x³ + y³ = 6xy: (1) differentiate both sides, (2) apply chain rule to y terms (× dy/dx), (3) collect dy/dx terms, (4) solve for dy/dx.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"What does f'(a) represent geometrically? What does it represent physically if f measures position?"</td>
+                      <td class="px-4 py-3 text-slate-600">"Why does the chain rule exist? What breaks if you forget it when differentiating f(g(x))?" Give an example.</td>
+                      <td class="px-4 py-3 text-slate-600">"If f is differentiable at x=a, must it be continuous there? What about the converse?" Rubric: diff → cts, cts does not → diff, |x| example.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Position s(t) = t³ − 6t. Find velocity and acceleration at t = 2.</td>
+                      <td class="px-4 py-3 text-slate-600">A ladder 10 m long slides down a wall. When the base is 6 m from the wall and moving out at 2 m/s, how fast is the top falling? (related rate)</td>
+                      <td class="px-4 py-3 text-slate-600">Water drains from a conical tank (radius 5m, height 10m). When water is 4m deep and falling at 0.5 m/min, how fast is volume decreasing?</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a derivative measures. How is it different from the slope of a secant line?" Rubric: instantaneous, limit of secant, tangent line.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the chain rule in plain English with an example. Why do we multiply the derivatives?" Rubric: outer/inner, rate of rate, composition, example.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain implicit differentiation. When do you use it, and why do y terms require dy/dx?" Rubric: y as function of x, chain rule, not solved for y.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- C3 -->
+          <div id="c3" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded">C3</span>
+                  <span class="font-semibold text-slate-900">Applications of Derivatives</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Given f'(x) sign chart, identify intervals where f is increasing. Distractors swap increasing/decreasing or miss endpoint behavior.</td>
+                      <td class="px-4 py-3 text-slate-600">f(x) = x³ − 3x on [−2, 3]. Which is the absolute maximum? Distractors include local max only.</td>
+                      <td class="px-4 py-3 text-slate-600">Given f''(x) = 6x − 2, identify inflection points and concavity intervals. Distractors confuse f' zero with f'' zero.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Find all critical numbers of f(x) = x³ − 6x² + 9x. "Critical numbers: ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Use second derivative test: for each critical number found, state local max, min, or neither.</td>
+                      <td class="px-4 py-3 text-slate-600">Newton's method: starting at x₀=2, do 2 iterations to approximate root of x³−5=0. "x₂ ≈ ___".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Curve sketch of a polynomial: (1) find zeros, (2) find critical points, (3) sign chart for f', (4) find inflection points, (5) sketch.</td>
+                      <td class="px-4 py-3 text-slate-600">Find absolute extrema on closed interval: (1) find critical numbers, (2) evaluate at critical numbers and endpoints, (3) compare, (4) state answer.</td>
+                      <td class="px-4 py-3 text-slate-600">Full optimization: enclose a rectangular area against a wall with 120m of fence. (1) set up constraint, (2) write objective, (3) substitute, (4) differentiate, (5) solve, (6) verify maximum.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"True/False: Every critical number is a local extremum." Provide a counterexample.</td>
+                      <td class="px-4 py-3 text-slate-600">"What is the Mean Value Theorem saying geometrically? What conditions must be met?"</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the difference between a local and absolute extremum. Can a local max be less than a local min elsewhere on the function?"</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Profit: "P(x) = −0.01x² + 8x − 400. How many units maximizes profit?"</td>
+                      <td class="px-4 py-3 text-slate-600">Box with no lid: from a 12×12 sheet, cut squares from corners and fold. What size squares maximize volume?</td>
+                      <td class="px-4 py-3 text-slate-600">Postal service: max volume rectangular package with square cross-section where girth + length ≤ 108 in. Find dimensions.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a critical number is and why it's a candidate for a local extremum." Rubric: f'=0 or undefined, necessary not sufficient, extremum implies critical.</td>
+                      <td class="px-4 py-3 text-slate-600">"Walk through the steps of solving an optimization problem. What is the role of the constraint?" Rubric: constraint reduces variables, objective function, verify it's a max/min.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain concavity and inflection points. How does f'' tell you about the shape of f?" Rubric: rate of change of slope, concave up/down, inflection = sign change in f''.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- C4 -->
+          <div id="c4" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded">C4</span>
+                  <span class="font-semibold text-slate-900">Integrals</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">∫(3x² − 2x + 1)dx (indefinite, power rule). Distractors omit +C or use wrong power.</td>
+                      <td class="px-4 py-3 text-slate-600">∫₀¹ x·e^(x²) dx — requires u-substitution. Distractors include wrong bounds substitution.</td>
+                      <td class="px-4 py-3 text-slate-600">∫ x·ln(x) dx — requires integration by parts. Distractors reflect wrong choice of u and dv.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Compute ∫₁⁴ (2x + 3) dx using FTC. "Answer: ___".</td>
+                      <td class="px-4 py-3 text-slate-600">u-substitution: ∫ cos(5x) dx. Let u=5x. "Answer: ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Area between f(x) = x² and g(x) = x on [0, 1]. "Area = ___".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Set up a Riemann sum for ∫₀² x² dx with n=4 rectangles (right endpoints): (1) Δx, (2) list xᵢ, (3) evaluate f(xᵢ), (4) sum.</td>
+                      <td class="px-4 py-3 text-slate-600">u-substitution: (1) choose u, (2) compute du, (3) rewrite integral in u, (4) integrate, (5) back-substitute.</td>
+                      <td class="px-4 py-3 text-slate-600">Integration by parts: (1) choose u and dv using LIATE, (2) compute du and v, (3) apply formula, (4) integrate remaining term, (5) simplify.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"What does the +C in an indefinite integral represent? Why is it necessary?" Rubric: family of functions, constant vanishes on differentiation.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what u-substitution is really doing. What chain rule step is it 'undoing'?"</td>
+                      <td class="px-4 py-3 text-slate-600">"Can a definite integral be negative? What does a negative value actually mean geometrically?"</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Displacement: "Velocity v(t) = 3t² − 2. Find displacement from t=1 to t=3."</td>
+                      <td class="px-4 py-3 text-slate-600">Net area: "f(x) = x − 2 on [0, 4]. Find the total area between f and the x-axis (not net signed area)."</td>
+                      <td class="px-4 py-3 text-slate-600">Work: "A spring with k=200 N/m is stretched 0.3 m from rest. How much work is done?"</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a definite integral measures. How is it related to area under a curve?" Rubric: signed area, limit of Riemann sum, not always area.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the idea behind u-substitution in one paragraph. What kind of integral structure signals that you should use it?" Rubric: composite function, inner derivative present, substitution simplifies.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain when you'd choose integration by parts over u-substitution. Walk through LIATE." Rubric: product form, neither factor is the other's derivative, LIATE heuristic.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- C5 -->
+          <div id="c5" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded">C5</span>
+                  <span class="font-semibold text-slate-900">Fundamental Theorem of Calculus</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">FTC Part 1: d/dx[∫₂ˣ t³ dt] = ? Distractors include the antiderivative evaluated, and the integrand with wrong variable.</td>
+                      <td class="px-4 py-3 text-slate-600">Evaluate ∫₀³ (x²−2x) dx using FTC Part 2 (antiderivative method). Distractors include wrong sign on evaluation.</td>
+                      <td class="px-4 py-3 text-slate-600">FTC with chain rule on upper limit: d/dx[∫₁^(x²) sin(t) dt]. Distractors forget chain rule multiplier.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Evaluate ∫₁⁴ (3√x) dx. "Answer: ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Average value: f(x) = x² on [0, 3]. "Average value = ___". Formula: (1/(b−a))∫ f dx.</td>
+                      <td class="px-4 py-3 text-slate-600">Net displacement vs total distance: v(t) = t² − 4 on [0, 3]. "Net displacement = ___, Total distance = ___".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Apply FTC Part 2: (1) find antiderivative F, (2) compute F(b), (3) compute F(a), (4) subtract.</td>
+                      <td class="px-4 py-3 text-slate-600">Net vs total area: (1) find zeros of integrand on interval, (2) split integral at zeros, (3) integrate each piece, (4) sum absolute values for total area.</td>
+                      <td class="px-4 py-3 text-slate-600">Accumulation function: given a graph of f(t), define g(x) = ∫₀ˣ f(t) dt. (1) find g(0), g(1), g(2) from area, (2) find where g is increasing, (3) find g's maximum.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"What are the two parts of the FTC? State what each one says in plain English."</td>
+                      <td class="px-4 py-3 text-slate-600">"Why does the FTC connect derivatives and integrals? What deep relationship does it reveal?" Rubric: they are inverse operations, antiderivative, undoing.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the difference between net displacement and total distance. When is the definite integral of velocity not equal to total distance?" Rubric: signed area, v changes sign, need absolute value.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Given a velocity graph (piecewise), find total displacement from t=0 to t=6 by calculating signed areas.</td>
+                      <td class="px-4 py-3 text-slate-600">Average temperature: T(t) = 50 + 10sin(πt/12) over one day (t=0 to 24). Find the average temperature.</td>
+                      <td class="px-4 py-3 text-slate-600">Water tank: "Water flows in at r(t) = 4t − t² gallons/min. How much water enters from t=0 to t=4? When is the tank filling fastest?"</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain why the antiderivative evaluated at the bounds gives the definite integral. What is the logic of FTC Part 2?" Rubric: derivative of F is f, telescoping, accumulation.</td>
+                      <td class="px-4 py-3 text-slate-600">"Why is the FTC considered one of the most important theorems in mathematics? What problem did it solve?" Rubric: unified differentiation/integration, made computation tractable, Newton/Leibniz.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what an accumulation function g(x) = ∫ₐˣ f(t) dt represents. How does g's behavior relate to f's sign?" Rubric: area so far, g increases when f positive, g'(x)=f(x).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─────────────────── LINEAR ALGEBRA ─────────────────── -->
+      <section>
+        <div class="flex items-center gap-3 mb-6">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h2 class="text-xl font-bold text-slate-900">Linear Algebra 1</h2>
+        </div>
+        <div class="space-y-4">
+
+          <!-- L1 -->
+          <div id="l1" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">L1</span>
+                  <span class="font-semibold text-slate-900">Vectors</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Compute 2u + v for given 2D vectors. Distractors include scaling v instead, or adding wrong components.</td>
+                      <td class="px-4 py-3 text-slate-600">Find the angle between u=[1,2] and v=[3,1] using dot product. Distractors skip normalization.</td>
+                      <td class="px-4 py-3 text-slate-600">Find the projection of u onto v. Distractors mix up the projection formula components.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Find ||v|| for v = [3, −4]. "||v|| = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">u · v for u=[2,−1,3], v=[4,2,−1]. "u · v = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Express w=[5,1] as a linear combination of u=[1,0] and v=[1,1]. "w = ___u + ___v".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Find a unit vector in the direction of v=[3,4]: (1) compute ||v||, (2) divide each component by ||v||.</td>
+                      <td class="px-4 py-3 text-slate-600">Find angle between two vectors: (1) compute dot product, (2) compute each magnitude, (3) divide, (4) apply arccos.</td>
+                      <td class="px-4 py-3 text-slate-600">Cross product u × v for 3D vectors: (1) write determinant form, (2) expand by cofactors across first row, (3) compute each 2×2 minor, (4) state result, (5) verify perpendicularity via dot product.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"What is the geometric meaning of ||v||? If you scale v by 3, what happens to ||v||?"</td>
+                      <td class="px-4 py-3 text-slate-600">"If u · v = 0, what does that tell you geometrically? Give an example."</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the difference between the dot product and cross product. What does each produce and what does each measure geometrically?"</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Forces: "Two forces act on a object: F₁=[3,4]N and F₂=[−1,2]N. What is the resultant force and its magnitude?"</td>
+                      <td class="px-4 py-3 text-slate-600">Work: "A force F=[4,3,0] N moves a box along d=[2,0,0] m. How much work is done?" (W = F·d)</td>
+                      <td class="px-4 py-3 text-slate-600">Torque: "A wrench applies force F=[0,5,0] at position r=[2,0,0] from a bolt. Find the torque vector r×F and its magnitude."</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a vector is and how it differs from a scalar. Give two examples of each." Rubric: magnitude + direction, scalar is just magnitude, examples.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain the dot product intuitively. Why does u·v = ||u||||v||cos(θ)?" Rubric: projection, alignment measure, zero when perpendicular.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a linear combination of vectors means. How do span and linear independence relate to it?" Rubric: scaled sum, span = all reachable, independent = no redundancy.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- L2 -->
+          <div id="l2" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">L2</span>
+                  <span class="font-semibold text-slate-900">Systems of Equations &amp; Row Reduction</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Write the augmented matrix for a given 2×2 system. Distractors swap rows or misplace constants.</td>
+                      <td class="px-4 py-3 text-slate-600">Given a row-echelon matrix, identify the solution type (unique, none, infinite). Distractors confuse pivot and free columns.</td>
+                      <td class="px-4 py-3 text-slate-600">A 3×3 system with one free variable — which correctly describes the solution set? Distractors use wrong parametric form.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">Solve a 2×2 system by row reduction. "x = ___, y = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Perform 2 specific row operations on a given augmented matrix and write the resulting matrix.</td>
+                      <td class="px-4 py-3 text-slate-600">Row reduce to RREF. "Rank of matrix = ___". System has ___ free variable(s).</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Row reduce a 2×3 augmented matrix to REF: label each row operation used (R2 ← R2 − 2R1, etc.).</td>
+                      <td class="px-4 py-3 text-slate-600">Full Gaussian elimination on a 3×4 system: reduce to REF, back-substitute, state solution.</td>
+                      <td class="px-4 py-3 text-slate-600">Gauss-Jordan on a 3×4 system with a free variable: reduce to RREF, express solution parametrically.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"What are the three elementary row operations? Why are they called 'elementary'?" Rubric: swap, scale, add multiple — they preserve solution set.</td>
+                      <td class="px-4 py-3 text-slate-600">"A system has more equations than unknowns. Is it always inconsistent? Explain with an example."</td>
+                      <td class="px-4 py-3 text-slate-600">"What does the rank of a matrix tell you about the solutions of Ax = b? Walk through all three cases." Rubric: rank = n unique, rank &lt; n free variables, inconsistent if rank augmented &gt; rank A.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Ticket prices: adult $12, child $8. 150 tickets sold for $1460 total. How many adult and child tickets?</td>
+                      <td class="px-4 py-3 text-slate-600">Nutrition: three foods mixed to hit exact protein, carb, and fat targets. Set up and solve the 3×3 system.</td>
+                      <td class="px-4 py-3 text-slate-600">Traffic flow: a network of one-way streets with known inflows. Set up the system for all junction constraints and find the parametric solution for flow rates.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain row reduction in plain English. What problem is it solving and why does it work?" Rubric: simplify system, equivalent operations, back-substitution.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what a free variable means in a solution. Give a geometric interpretation for two variables." Rubric: infinite solutions, parameterization, line or plane.</td>
+                      <td class="px-4 py-3 text-slate-600">"Why can a linear system have exactly 0, 1, or infinitely many solutions — never exactly 2? Explain geometrically." Rubric: hyperplanes, parallel vs intersecting vs coincident, no other options.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- L3 -->
+          <div id="l3" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">L3</span>
+                  <span class="font-semibold text-slate-900">Matrices</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Compute 2A − B for given 2×2 matrices. Distractors swap scalar multiplication order or compute A − 2B.</td>
+                      <td class="px-4 py-3 text-slate-600">Multiply AB for a 2×3 and 3×2 matrix. Distractors reflect row×column errors.</td>
+                      <td class="px-4 py-3 text-slate-600">Which of these statements is true for all invertible matrices A, B? (e.g. (AB)⁻¹ = B⁻¹A⁻¹). Distractors include plausible but false alternatives.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">State the transpose of a given 2×3 matrix. Write the result.</td>
+                      <td class="px-4 py-3 text-slate-600">Find the inverse of [[2,1],[5,3]] using the 2×2 formula. "A⁻¹ = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Solve Ax = b where A is given 3×3 and b=[1,0,2]ᵀ by row reducing [A|b]. "x = ___".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Multiply two 2×2 matrices: show each dot product of row × column for all 4 entries.</td>
+                      <td class="px-4 py-3 text-slate-600">Find the inverse of a 3×3 matrix via row reduction of [A|I]: apply row operations until left side = I, right side = A⁻¹.</td>
+                      <td class="px-4 py-3 text-slate-600">Verify A·A⁻¹ = I after computing A⁻¹, then use A⁻¹ to solve a system Ax = b in 3 steps.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"True/False: Matrix multiplication is commutative (AB = BA)." Provide a counterexample.</td>
+                      <td class="px-4 py-3 text-slate-600">"What does it mean for a matrix to be singular? Why can't you invert it?" Rubric: det=0, rows linearly dependent, no unique solution to Ax=b.</td>
+                      <td class="px-4 py-3 text-slate-600">"Why is the rule (AB)⁻¹ = B⁻¹A⁻¹ (reversed order)? Derive it from the definition of inverse." Rubric: multiply out, identity, order matters because AB≠BA.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Encoding: A secret message is encoded by multiplying by a 2×2 matrix A. Given the encoded vector and A⁻¹, decode it.</td>
+                      <td class="px-4 py-3 text-slate-600">Production: two factories make three products. Factory outputs given as matrix A, demand as vector b. Find required production using Ax=b.</td>
+                      <td class="px-4 py-3 text-slate-600">Markov chain (2 states): given transition matrix A, find the state after 3 steps starting from initial state vector. Interpret what "steady state" means.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain matrix multiplication. Why is the (i,j) entry the dot product of row i and column j?" Rubric: each output is a linear combination of column, dimensions must match.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what the inverse of a matrix means and when one exists." Rubric: A⁻¹A=I, solves Ax=b, exists iff det≠0 / full rank.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain how a matrix can be thought of as a linear transformation. What does multiplying by A 'do' to a vector geometrically?" Rubric: rotates/scales/shears, columns are images of basis vectors, transforms space.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- L4 -->
+          <div id="l4" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">L4</span>
+                  <span class="font-semibold text-slate-900">Determinants</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Compute det([[a,b],[c,d]]) = ad − bc. Distractors use ac − bd or wrong signs.</td>
+                      <td class="px-4 py-3 text-slate-600">Compute a 3×3 determinant by cofactor expansion along the first row. Distractors reflect wrong sign patterns (checkerboard ±).</td>
+                      <td class="px-4 py-3 text-slate-600">After applying a row operation to matrix A, how does det change? (e.g. swapping rows negates det). Distractors mix up which operations scale vs negate.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">det of a given 2×2 matrix. "det(A) = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">det of a given 3×3 matrix by cofactor expansion. "det(A) = ___".</td>
+                      <td class="px-4 py-3 text-slate-600">Compute det using row reduction: reduce to upper triangular, then multiply diagonal. "det(A) = ___". Track any row swaps or scalings.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">2×2 determinant by formula: (1) identify a,b,c,d, (2) compute ad, (3) compute bc, (4) subtract.</td>
+                      <td class="px-4 py-3 text-slate-600">3×3 cofactor expansion along row 1: (1) write cofactors with ± signs, (2) compute each 2×2 minor, (3) multiply aᵢⱼ by cofactor, (4) sum.</td>
+                      <td class="px-4 py-3 text-slate-600">Use Cramer's rule to solve a 2×2 system: (1) compute det(A), (2) replace column 1 with b, compute det, (3) x₁ = det₁/det(A), (4) repeat for x₂.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"If det(A) = 0, what does that tell you about the matrix and any system Ax = b?" Rubric: singular, no unique solution, columns linearly dependent.</td>
+                      <td class="px-4 py-3 text-slate-600">"What does det(A) measure geometrically? Answer for 2×2 and extend the idea to 3×3."</td>
+                      <td class="px-4 py-3 text-slate-600">"Prove that det(AB) = det(A)·det(B) in intuitive terms. What does this say about how transformations compose?" Rubric: scaling factors multiply, volume scaling composes.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Area: "A parallelogram is defined by vectors u=[3,1] and v=[1,4]. Find its area using the determinant."</td>
+                      <td class="px-4 py-3 text-slate-600">Collinearity: "Are the points (1,2), (3,5), (5,8) collinear? Use a determinant to decide."</td>
+                      <td class="px-4 py-3 text-slate-600">Volume: "Three edges of a parallelepiped are a=[1,0,2], b=[0,1,3], c=[2,1,0]. Find its volume using the scalar triple product."</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain in plain English what the determinant of a 2×2 matrix measures. What does a value of 0 mean?" Rubric: signed area, parallelogram, zero = collapsed, singular.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain cofactor expansion. Why can you expand along any row or column and get the same answer?" Rubric: linearity, signed minors, equivalent by algebraic identity.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain how the determinant connects to invertibility, linear independence, and the solution of linear systems." Rubric: det≠0 ↔ invertible ↔ linearly independent columns ↔ unique solution.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- L5 -->
+          <div id="l5" class="bg-white border border-slate-200 rounded-xl overflow-hidden scroll-mt-20">
+            <details>
+              <summary class="flex items-center justify-between px-5 py-4 hover:bg-slate-50">
+                <div class="flex items-center gap-3">
+                  <span class="mono text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">L5</span>
+                  <span class="font-semibold text-slate-900">Eigenvalues &amp; Eigenvectors</span>
+                </div>
+                <span class="chevron text-slate-400 text-sm">▶</span>
+              </summary>
+              <div class="border-t border-slate-100 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600 w-36">Type</th>
+                      <th class="px-4 py-3 text-left font-semibold text-emerald-700">Easy</th>
+                      <th class="px-4 py-3 text-left font-semibold text-amber-700">Medium</th>
+                      <th class="px-4 py-3 text-left font-semibold text-rose-700">Hard</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-50">
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Multiple Choice</td>
+                      <td class="px-4 py-3 text-slate-600">Given A and v, verify Av = λv by computing both sides. Distractors include Av from arithmetic errors and wrong λ.</td>
+                      <td class="px-4 py-3 text-slate-600">Find eigenvalues of a 2×2 matrix (characteristic polynomial). Distractors reflect sign errors in det(A − λI).</td>
+                      <td class="px-4 py-3 text-slate-600">Which matrix is diagonalizable? (choices with repeated eigenvalues, defective matrix, etc.) Rubric: enough independent eigenvectors.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Fill-in-the-Blank</td>
+                      <td class="px-4 py-3 text-slate-600">A = [[3,0],[0,5]]. "Eigenvalues: λ₁=___, λ₂=___". (diagonal matrix — eigenvalues are diagonal entries)</td>
+                      <td class="px-4 py-3 text-slate-600">Find both eigenvalues of [[4,1],[2,3]] by solving det(A−λI)=0. "λ=___,___".</td>
+                      <td class="px-4 py-3 text-slate-600">For eigenvalue λ=5, find an eigenvector of A=[[4,1],[2,3]]. "v = ___".</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Step-by-Step</td>
+                      <td class="px-4 py-3 text-slate-600">Verify eigenvector: (1) compute Av, (2) compute λv, (3) confirm they are equal.</td>
+                      <td class="px-4 py-3 text-slate-600">Find eigenvalues of 2×2: (1) form A−λI, (2) compute det, (3) set = 0, (4) solve characteristic polynomial for λ.</td>
+                      <td class="px-4 py-3 text-slate-600">Full eigen-decomposition of 2×2: (1) find λ via char. poly, (2) for each λ, solve (A−λI)v=0, (3) state eigenspace, (4) write P and D for A=PDP⁻¹ if diagonalizable.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Concept Check</td>
+                      <td class="px-4 py-3 text-slate-600">"What does Av = λv actually mean? Describe what happens to the vector v when you multiply by A." Rubric: stretched/flipped along same direction, λ is scale factor.</td>
+                      <td class="px-4 py-3 text-slate-600">"Why must λ=0 be an eigenvalue if and only if A is singular?" Rubric: Av=0v means Av=0 has nontrivial solution, det(A)=0.</td>
+                      <td class="px-4 py-3 text-slate-600">"What does it mean for a matrix to be diagonalizable? Why does it matter practically?" Rubric: n independent eigenvectors, A=PDP⁻¹, powers of A become easy.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-medium text-slate-700">Word Problem</td>
+                      <td class="px-4 py-3 text-slate-600">Population dynamics: a Leslie matrix models age-structured population. Given the 2×2 matrix and eigenvalue, find the long-run growth rate.</td>
+                      <td class="px-4 py-3 text-slate-600">PageRank concept: a 3-page web graph is represented as a matrix. The dominant eigenvector gives page importance. Find the eigenvalues and identify the dominant one.</td>
+                      <td class="px-4 py-3 text-slate-600">Diagonalize a 2×2 matrix A, then use A = PDP⁻¹ to compute A⁴ efficiently. Compare effort vs. direct multiplication.</td>
+                    </tr>
+                    <tr class="bg-slate-25">
+                      <td class="px-4 py-3 font-medium text-slate-700">Explain-it-Back</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain what an eigenvector is without using formulas. What makes it special compared to other vectors?" Rubric: direction preserved, only stretched, most vectors change direction.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain why we set det(A−λI)=0 to find eigenvalues. What would it mean if det ≠ 0?" Rubric: Av=λv means (A−λI)v=0, nontrivial solution requires det=0.</td>
+                      <td class="px-4 py-3 text-slate-600">"Explain diagonalization: what is A=PDP⁻¹, what goes in each matrix, and why does it make computing Aⁿ easy?" Rubric: P=eigenvectors, D=eigenvalues, Aⁿ=PDⁿP⁻¹, Dⁿ is trivial.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Summary counts -->
+      <section class="bg-indigo-50 border border-indigo-100 rounded-xl p-6">
+        <h2 class="font-semibold text-indigo-900 mb-4">Catalog Summary</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+          <div>
+            <div class="text-3xl font-bold text-indigo-700">15</div>
+            <div class="text-sm text-indigo-600 mt-0.5">Topics</div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold text-indigo-700">6</div>
+            <div class="text-sm text-indigo-600 mt-0.5">Problem Types</div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold text-indigo-700">3</div>
+            <div class="text-sm text-indigo-600 mt-0.5">Difficulty Levels</div>
+          </div>
+          <div>
+            <div class="text-3xl font-bold text-indigo-700">270</div>
+            <div class="text-sm text-indigo-600 mt-0.5">Unique Problem Variants</div>
+          </div>
+        </div>
+        <p class="text-sm text-indigo-700 mt-4">Each variant is parameterized — the generator randomizes values within the structure, so you rarely see the exact same problem twice.</p>
+      </section>
+
+      <footer class="border-t border-slate-200 pt-8 pb-4 text-sm text-slate-400 flex items-center justify-between">
+        <span>Math Training Tool — Problem Catalog</span>
+        <span class="mono">June 2026</span>
+      </footer>
+
+    </main>
+  </div>
+
+</body>
+</html>

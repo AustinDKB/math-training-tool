@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Training Tool — Generator Design</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    pre { font-family: 'JetBrains Mono', monospace; }
+
+    /* Syntax highlight classes */
+    .kw  { color: #6366f1; } /* keyword — indigo */
+    .cl  { color: #0891b2; } /* class name — cyan */
+    .fn  { color: #16a34a; } /* function — green */
+    .st  { color: #d97706; } /* string — amber */
+    .cm  { color: #94a3b8; font-style: italic; } /* comment — slate */
+    .tp  { color: #db2777; } /* type annotation — pink */
+    .cn  { color: #7c3aed; } /* constant — violet */
+
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .chevron { transform: rotate(90deg); }
+    .chevron { transition: transform 0.2s ease; display: inline-block; }
+
+    .field-row:nth-child(even) { background: #f8fafc; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">M</div>
+        <span class="font-semibold text-slate-900">Math Training Tool</span>
+        <span class="text-slate-300">·</span>
+        <span class="text-sm text-slate-500">Generator Design</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="plan.html" class="text-xs text-slate-400 hover:text-indigo-600 transition-colors">Plan</a>
+        <a href="problems.html" class="text-xs text-slate-400 hover:text-indigo-600 transition-colors">Problem Catalog</a>
+        <a href="logbook.html" class="text-xs text-slate-500 font-medium hover:text-indigo-600 transition-colors">Logbook</a>
+        <span class="text-xs mono text-slate-400">v1.0 — June 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-12 space-y-14">
+
+    <!-- Intro -->
+    <section>
+      <h1 class="text-3xl font-bold text-slate-900 mb-3">Problem Generator Architecture</h1>
+      <p class="text-slate-600 text-lg leading-relaxed max-w-3xl">
+        Every problem in the system — all 270 variants — is produced by a generator that follows the exact same contract and returns the exact same data shape. This document defines that contract and the template to use when building each new generator.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full px-3 py-1">1 Pydantic model</span>
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-3 py-1">1 abstract base class</span>
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 rounded-full px-3 py-1">15 concrete generators</span>
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 rounded-full px-3 py-1">6 methods each</span>
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-3 py-1">1 registry dict</span>
+      </div>
+    </section>
+
+    <!-- Why a class -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-5 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">1</span>
+        Why a Class? (The Design Decision)
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white border border-emerald-200 rounded-xl p-4">
+          <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-2">Chosen — Abstract Base Class</div>
+          <p class="text-sm text-slate-600">Each topic is a class that inherits from <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">TopicGenerator</code>. Python forces you to implement all 6 problem type methods or it errors at startup. The registry maps topic IDs to generator instances. One call site: <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">GENERATORS["P1"].gen_multiple_choice("easy")</code>.</p>
+          <div class="mt-3 text-xs font-medium text-emerald-700">+ Python enforces the full contract<br>+ One consistent call pattern everywhere<br>+ Easy to add shared helper methods per topic</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 opacity-60">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Rejected — Plain Functions</div>
+          <p class="text-sm text-slate-500">A file of functions like <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">p1_multiple_choice_easy()</code>. Simple but nothing enforces consistency — easy to accidentally skip a type or misspell a name. 90 separate function names to remember.</p>
+          <div class="mt-3 text-xs text-slate-400">– No enforcement of completeness<br>– 90 separate names to track<br>– Harder to share topic-level helpers</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 opacity-60">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Rejected — Dict of Lambdas</div>
+          <p class="text-sm text-slate-500">Nest dicts like <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">GENERATORS["P1"]["mc"]["easy"] = lambda: ...</code>. Works but gets unreadable fast and loses all IDE autocomplete / type checking.</p>
+          <div class="mt-3 text-xs text-slate-400">– Hard to read<br>– No type checking<br>– No IDE support</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Problem model -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">2</span>
+        The <code class="mono text-base">Problem</code> Model — <code class="mono text-sm text-slate-500">backend/models.py</code>
+      </h2>
+      <p class="text-slate-500 text-sm mb-4">One Pydantic model. Every generator returns exactly this. FastAPI auto-serializes it to JSON with no extra work.</p>
+      <div class="bg-slate-900 rounded-xl p-6 overflow-x-auto">
+        <pre class="text-sm leading-relaxed text-slate-200"><span class="cm"># backend/models.py</span>
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+<span class="kw">from</span> typing <span class="kw">import</span> <span class="tp">Optional</span>
+<span class="kw">from</span> enum <span class="kw">import</span> Enum
+<span class="kw">import</span> uuid
+
+
+<span class="kw">class</span> <span class="cl">ProblemType</span>(str, Enum):
+    MULTIPLE_CHOICE  = <span class="st">"multiple_choice"</span>
+    FILL_BLANK       = <span class="st">"fill_blank"</span>
+    STEP_BY_STEP     = <span class="st">"step_by_step"</span>
+    CONCEPT_CHECK    = <span class="st">"concept_check"</span>
+    WORD_PROBLEM     = <span class="st">"word_problem"</span>
+    EXPLAIN_IT_BACK  = <span class="st">"explain_it_back"</span>
+
+
+<span class="kw">class</span> <span class="cl">Difficulty</span>(str, Enum):
+    EASY   = <span class="st">"easy"</span>
+    MEDIUM = <span class="st">"medium"</span>
+    HARD   = <span class="st">"hard"</span>
+
+
+<span class="kw">class</span> <span class="cl">VisualConfig</span>(BaseModel):
+    <span class="cm"># "desmos" for 2D graphs, "threejs" for 3D vector scenes</span>
+    renderer:   <span class="tp">str</span>
+    <span class="cm"># Desmos: {"equations": ["y=x^2", "y=2x+1"], "bounds": {...}}</span>
+    <span class="cm"># Three.js: {"vectors": [[1,2,3]], "labels": ["v"]}</span>
+    config:     <span class="tp">dict</span>
+
+
+<span class="kw">class</span> <span class="cl">Problem</span>(BaseModel):
+    <span class="cm"># ── Identity ─────────────────────────────────────────────────────</span>
+    id:            <span class="tp">str</span>            = Field(default_factory=<span class="kw">lambda</span>: str(uuid.uuid4())[:8])
+    topic_id:      <span class="tp">str</span>            <span class="cm"># "P1", "C2", "L4", etc.</span>
+    problem_type:  <span class="tp">ProblemType</span>
+    difficulty:    <span class="tp">Difficulty</span>
+
+    <span class="cm"># ── Question ──────────────────────────────────────────────────────</span>
+    question:      <span class="tp">str</span>            <span class="cm"># KaTeX-ready LaTeX in \( \) or \[ \]</span>
+
+    <span class="cm"># ── Type-specific fields (None when not used) ────────────────────</span>
+    choices:       <span class="tp">Optional</span>[list[<span class="tp">str</span>]] = <span class="cn">None</span>  <span class="cm"># multiple_choice only — 4 items</span>
+    correct_index: <span class="tp">Optional</span>[<span class="tp">int</span>]        = <span class="cn">None</span>  <span class="cm"># index into choices[]</span>
+    correct_answer:<span class="tp">str</span>                        <span class="cm"># always — the canonical answer string</span>
+    steps:         <span class="tp">Optional</span>[list[<span class="tp">str</span>]] = <span class="cn">None</span>  <span class="cm"># step_by_step — shown one at a time</span>
+    rubric:        <span class="tp">Optional</span>[list[<span class="tp">str</span>]] = <span class="cn">None</span>  <span class="cm"># explain_it_back — key ideas list</span>
+
+    <span class="cm"># ── Feedback (shown after wrong answer) ──────────────────────────</span>
+    visual:        <span class="tp">Optional</span>[<span class="cl">VisualConfig</span>] = <span class="cn">None</span>  <span class="cm"># layer 1: graph/scene</span>
+    worked_example:list[<span class="tp">str</span>]              = []      <span class="cm"># layer 2: narrated solution steps</span>
+    analogy_prompt:<span class="tp">str</span>                    = <span class="st">""</span>      <span class="cm"># layer 3: sent to Claude for analogy</span></pre>
+      </div>
+    </section>
+
+    <!-- Field matrix -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">3</span>
+        Field Matrix — Which Fields Are Used by Each Type
+      </h2>
+      <p class="text-slate-500 text-sm mb-4">Every generator sets every field that has a checkmark. Fields without a checkmark stay <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">None</code> or <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">[]</code>.</p>
+      <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left font-semibold text-slate-700 px-4 py-3 w-40">Problem Type</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">question</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">choices</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">correct_index</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">correct_answer</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">steps</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">rubric</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">visual</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">worked_example</th>
+              <th class="text-center font-mono text-xs text-slate-500 px-2 py-3">analogy_prompt</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="field-row">
+              <td class="px-4 py-2.5 font-medium text-slate-700">Multiple Choice</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+            </tr>
+            <tr class="field-row">
+              <td class="px-4 py-2.5 font-medium text-slate-700">Fill-in-the-Blank</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+            </tr>
+            <tr class="field-row">
+              <td class="px-4 py-2.5 font-medium text-slate-700">Step-by-Step</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+            </tr>
+            <tr class="field-row">
+              <td class="px-4 py-2.5 font-medium text-slate-700">Concept Check</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+            </tr>
+            <tr class="field-row">
+              <td class="px-4 py-2.5 font-medium text-slate-700">Word Problem</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+            </tr>
+            <tr class="field-row">
+              <td class="px-4 py-2.5 font-medium text-slate-700">Explain-it-Back</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-emerald-600 font-bold">✓</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+              <td class="text-center py-2.5 text-slate-300">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-slate-400 mt-2">Explain-it-Back has no correct_answer because Claude grades the typed explanation against the rubric — there's no single right string.</p>
+    </section>
+
+    <!-- The Abstract Base Class -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">4</span>
+        The Generator Contract — <code class="mono text-sm text-slate-500">backend/problems/base.py</code>
+      </h2>
+      <p class="text-slate-500 text-sm mb-4">Every topic generator inherits this. Python will refuse to instantiate a class that doesn't implement all 6 abstract methods — no accidentally half-built generators.</p>
+      <div class="bg-slate-900 rounded-xl p-6 overflow-x-auto">
+        <pre class="text-sm leading-relaxed text-slate-200"><span class="cm"># backend/problems/base.py</span>
+<span class="kw">from</span> abc <span class="kw">import</span> ABC, abstractmethod
+<span class="kw">from</span> backend.models <span class="kw">import</span> Problem, ProblemType, Difficulty
+
+
+<span class="kw">class</span> <span class="cl">TopicGenerator</span>(ABC):
+    <span class="st">"""Base class all 15 topic generators inherit from."""</span>
+
+    topic_id: <span class="tp">str</span>  <span class="cm"># must be set in every subclass: topic_id = "P1"</span>
+
+    <span class="kw">def</span> <span class="fn">generate</span>(self, problem_type: <span class="tp">str</span>, difficulty: <span class="tp">str</span>) -> <span class="cl">Problem</span>:
+        <span class="st">"""Single entry point. Routes to the right method."""</span>
+        method = getattr(self, f<span class="st">"gen_{problem_type}"</span>)
+        <span class="kw">return</span> method(Difficulty(difficulty))
+
+    <span class="kw">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">gen_multiple_choice</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>: ...
+
+    <span class="kw">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">gen_fill_blank</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>: ...
+
+    <span class="kw">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">gen_step_by_step</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>: ...
+
+    <span class="kw">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">gen_concept_check</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>: ...
+
+    <span class="kw">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">gen_word_problem</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>: ...
+
+    <span class="kw">@abstractmethod</span>
+    <span class="kw">def</span> <span class="fn">gen_explain_it_back</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>: ...</pre>
+      </div>
+    </section>
+
+    <!-- The Skill Template -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">5</span>
+        The Skill Template — Copy This When Building Each New Generator
+      </h2>
+      <p class="text-slate-500 text-sm mb-4">This is the exact scaffold to paste for a new topic. Swap <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">P1</code> and the class name. Fill in each <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">gen_*</code> method one at a time.</p>
+
+      <div class="bg-slate-900 rounded-xl p-6 overflow-x-auto">
+        <pre class="text-sm leading-relaxed text-slate-200"><span class="cm"># backend/problems/p1_arithmetic.py  ← rename per topic</span>
+<span class="kw">import</span> random
+<span class="kw">from</span> backend.models <span class="kw">import</span> Problem, ProblemType, Difficulty, VisualConfig
+<span class="kw">from</span> backend.problems.base <span class="kw">import</span> TopicGenerator
+
+
+<span class="kw">class</span> <span class="cl">P1Generator</span>(TopicGenerator):  <span class="cm"># ← rename per topic</span>
+    topic_id = <span class="st">"P1"</span>                    <span class="cm"># ← change to P2, C1, L3, etc.</span>
+
+    <span class="cm"># ────────────────────────────────────────────────────────────────
+    # MULTIPLE CHOICE
+    # ── 4 choices[] with correct_index, shuffle included
+    # ────────────────────────────────────────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">gen_multiple_choice</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>:
+        <span class="kw">if</span> difficulty == Difficulty.EASY:
+            a, b = random.randint(<span class="cn">1</span>, <span class="cn">10</span>), random.randint(<span class="cn">1</span>, <span class="cn">10</span>)
+            correct = a + b
+            distractors = [correct + <span class="cn">1</span>, correct - <span class="cn">1</span>, a * b]
+            choices = [str(correct)] + [str(d) <span class="kw">for</span> d <span class="kw">in</span> distractors]
+            random.shuffle(choices)
+            correct_index = choices.index(str(correct))
+            <span class="kw">return</span> Problem(
+                topic_id      = <span class="st">"P1"</span>,
+                problem_type  = ProblemType.MULTIPLE_CHOICE,
+                difficulty    = Difficulty.EASY,
+                question      = f<span class="st">r"What is \({a} + {b}\)?"</span>,
+                choices       = choices,
+                correct_index = correct_index,
+                correct_answer= str(correct),
+                visual        = VisualConfig(
+                    renderer = <span class="st">"desmos"</span>,
+                    config   = {<span class="st">"equations"</span>: [f<span class="st">"y={a}"</span>, f<span class="st">"y={a}+{b}"</span>], <span class="st">"mode"</span>: <span class="st">"number_line"</span>}
+                ),
+                worked_example = [
+                    f<span class="st">"Start with {a}."</span>,
+                    f<span class="st">"Count up {b} more."</span>,
+                    f<span class="st">"Result: {correct}."</span>,
+                ],
+                analogy_prompt = f<span class="st">"Give a real-world analogy for adding {a} and {b}, like combining groups of objects."</span>,
+            )
+        <span class="kw">elif</span> difficulty == Difficulty.MEDIUM:
+            <span class="kw">pass</span>  <span class="cm"># TODO</span>
+        <span class="kw">else</span>:
+            <span class="kw">pass</span>  <span class="cm"># TODO</span>
+
+    <span class="cm"># ────────────────────────────────────────────────────────────────
+    # FILL-IN-THE-BLANK
+    # ── No choices. correct_answer is a string the user types.
+    # ────────────────────────────────────────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">gen_fill_blank</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>:
+        <span class="kw">pass</span>  <span class="cm"># TODO</span>
+
+    <span class="cm"># ────────────────────────────────────────────────────────────────
+    # STEP-BY-STEP
+    # ── steps[] shown one at a time. User solves each before reveal.
+    # ────────────────────────────────────────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">gen_step_by_step</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>:
+        <span class="kw">pass</span>  <span class="cm"># TODO</span>
+
+    <span class="cm"># ────────────────────────────────────────────────────────────────
+    # CONCEPT CHECK
+    # ── True/False or 4-choice conceptual question. No numbers.
+    # ────────────────────────────────────────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">gen_concept_check</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>:
+        <span class="kw">pass</span>  <span class="cm"># TODO</span>
+
+    <span class="cm"># ────────────────────────────────────────────────────────────────
+    # WORD PROBLEM
+    # ── story context, fill-blank answer, steps[] for worked example
+    # ────────────────────────────────────────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">gen_word_problem</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>:
+        <span class="kw">pass</span>  <span class="cm"># TODO</span>
+
+    <span class="cm"># ────────────────────────────────────────────────────────────────
+    # EXPLAIN-IT-BACK
+    # ── No correct_answer. rubric[] = list of key ideas Claude checks.
+    # ────────────────────────────────────────────────────────────────</span>
+    <span class="kw">def</span> <span class="fn">gen_explain_it_back</span>(self, difficulty: <span class="cl">Difficulty</span>) -> <span class="cl">Problem</span>:
+        <span class="kw">pass</span>  <span class="cm"># TODO</span></pre>
+      </div>
+    </section>
+
+    <!-- The Registry -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">6</span>
+        The Registry — <code class="mono text-sm text-slate-500">backend/problems/__init__.py</code>
+      </h2>
+      <p class="text-slate-500 text-sm mb-4">One dict. <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">main.py</code> imports <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">get_problem</code> and never touches the generator files directly. Add a new topic by importing its class and adding one line to <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">GENERATORS</code>.</p>
+      <div class="bg-slate-900 rounded-xl p-6 overflow-x-auto">
+        <pre class="text-sm leading-relaxed text-slate-200"><span class="cm"># backend/problems/__init__.py</span>
+<span class="kw">from</span> backend.models <span class="kw">import</span> Problem
+<span class="kw">from</span> backend.problems.p1_arithmetic <span class="kw">import</span> P1Generator
+<span class="cm"># from backend.problems.p2_algebra   import P2Generator  ← uncomment as you build</span>
+<span class="cm"># from backend.problems.c1_limits     import C1Generator</span>
+<span class="cm"># ... etc.</span>
+
+GENERATORS = {
+    <span class="st">"P1"</span>: P1Generator(),
+    <span class="cm"># "P2": P2Generator(),  ← add as you go</span>
+}
+
+
+<span class="kw">def</span> <span class="fn">get_problem</span>(topic_id: <span class="tp">str</span>, problem_type: <span class="tp">str</span>, difficulty: <span class="tp">str</span>) -> <span class="cl">Problem</span>:
+    <span class="kw">if</span> topic_id <span class="kw">not in</span> GENERATORS:
+        <span class="kw">raise</span> ValueError(f<span class="st">"No generator for topic '{topic_id}'"</span>)
+    <span class="kw">return</span> GENERATORS[topic_id].generate(problem_type, difficulty)</pre>
+      </div>
+    </section>
+
+    <!-- How main.py uses it -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-2 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">7</span>
+        How <code class="mono text-base">main.py</code> Calls It
+      </h2>
+      <p class="text-slate-500 text-sm mb-4">One import, one function call. FastAPI returns a Pydantic model as JSON automatically — nothing extra needed in the route.</p>
+      <div class="bg-slate-900 rounded-xl p-6 overflow-x-auto">
+        <pre class="text-sm leading-relaxed text-slate-200"><span class="cm"># backend/main.py  (relevant section)</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, HTTPException
+<span class="kw">from</span> backend.problems <span class="kw">import</span> get_problem
+<span class="kw">from</span> backend.models <span class="kw">import</span> Problem
+
+app = FastAPI()
+
+<span class="kw">@app</span>.get(<span class="st">"/problem/{topic_id}"</span>, response_model=Problem)
+<span class="kw">async def</span> <span class="fn">problem</span>(topic_id: <span class="tp">str</span>, type: <span class="tp">str</span>, difficulty: <span class="tp">str</span>):
+    <span class="kw">try</span>:
+        <span class="kw">return</span> get_problem(topic_id, type, difficulty)
+    <span class="kw">except</span> ValueError <span class="kw">as</span> e:
+        <span class="kw">raise</span> HTTPException(status_code=<span class="cn">404</span>, detail=str(e))</pre>
+      </div>
+      <p class="text-xs text-slate-400 mt-2">Example call: <code class="mono text-xs">GET /problem/P1?type=multiple_choice&amp;difficulty=easy</code></p>
+    </section>
+
+    <!-- Build order -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-5 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">8</span>
+        Build Order — One Type at a Time
+      </h2>
+      <p class="text-slate-500 text-sm mb-6">The recommended order: build one problem type fully (all 3 difficulty levels, one topic) before moving to the next type. That way you can test the frontend render and grading logic for each type in isolation.</p>
+
+      <div class="space-y-3">
+        <!-- Phase rows -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold flex-shrink-0">A</div>
+            <div>
+              <div class="font-semibold text-slate-800 mb-1">Multiple Choice <span class="text-slate-400 font-normal text-sm">— start here</span></div>
+              <p class="text-sm text-slate-500">Simplest to render: show question, 4 buttons, check index. The frontend shell for all other types is basically this, minus the buttons.</p>
+              <div class="mt-2 flex gap-2 flex-wrap">
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">choices[]</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">correct_index</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">visual</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">worked_example</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">analogy_prompt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold flex-shrink-0">B</div>
+            <div>
+              <div class="font-semibold text-slate-800 mb-1">Fill-in-the-Blank</div>
+              <p class="text-sm text-slate-500">Free text input. Grading: strip whitespace, compare strings (or allow numeric tolerance for floats). Reuses the same 3-layer feedback as A.</p>
+              <div class="mt-2 flex gap-2 flex-wrap">
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">correct_answer</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">numeric tolerance</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold flex-shrink-0">C</div>
+            <div>
+              <div class="font-semibold text-slate-800 mb-1">Concept Check</div>
+              <p class="text-sm text-slate-500">Looks like multiple choice but the question is conceptual ("Which statement is true about limits?"). Graded the same way — correct_index match.</p>
+              <div class="mt-2 flex gap-2 flex-wrap">
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">choices[]</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">true/false variant</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold flex-shrink-0">D</div>
+            <div>
+              <div class="font-semibold text-slate-800 mb-1">Step-by-Step</div>
+              <p class="text-sm text-slate-500">Frontend shows one step at a time. User enters the result for each step before seeing the next. The <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">steps[]</code> list drives the sequence.</p>
+              <div class="mt-2 flex gap-2 flex-wrap">
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">steps[]</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">per-step grading</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-sm font-bold flex-shrink-0">E</div>
+            <div>
+              <div class="font-semibold text-slate-800 mb-1">Word Problem</div>
+              <p class="text-sm text-slate-500">Story + fill-blank answer. Reuses steps[] for the worked example. Harder to write (needs varied scenarios) but graded same as fill-blank.</p>
+              <div class="mt-2 flex gap-2 flex-wrap">
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">story context</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">steps[]</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">analogy_prompt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold flex-shrink-0">F</div>
+            <div>
+              <div class="font-semibold text-slate-800 mb-1">Explain-it-Back <span class="text-slate-400 font-normal text-sm">— build last, needs AI</span></div>
+              <p class="text-sm text-slate-500">Open textarea. No correct_answer — Claude grades against <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">rubric[]</code> at <code class="mono text-xs bg-slate-100 px-1 py-0.5 rounded">POST /explain</code>. Build this after the Claude API integration is wired up.</p>
+              <div class="mt-2 flex gap-2 flex-wrap">
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">rubric[]</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Claude grading</span>
+                <span class="text-xs mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">no feedback layers</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- File structure -->
+    <section>
+      <h2 class="text-xl font-semibold text-slate-900 mb-4 flex items-center gap-2">
+        <span class="w-6 h-6 bg-indigo-100 text-indigo-700 rounded text-xs font-bold flex items-center justify-center">9</span>
+        Files Involved
+      </h2>
+      <div class="bg-slate-900 rounded-xl p-6 overflow-x-auto">
+        <pre class="text-sm leading-relaxed text-slate-200">backend/
+├── models.py                   <span class="cm">← Problem, ProblemType, Difficulty, VisualConfig</span>
+├── main.py                     <span class="cm">← GET /problem/{topic_id} calls get_problem()</span>
+└── problems/
+    ├── __init__.py             <span class="cm">← GENERATORS dict + get_problem() entry point</span>
+    ├── base.py                 <span class="cm">← TopicGenerator abstract base class</span>
+    ├── p1_arithmetic.py        <span class="cm">← P1Generator(TopicGenerator)</span>
+    ├── p2_algebra.py           <span class="cm">← P2Generator(TopicGenerator)  ← not built yet</span>
+    ├── p3_functions.py         <span class="cm">← P3Generator(TopicGenerator)  ← not built yet</span>
+    ├── p4_trig.py              <span class="cm">← P4Generator(TopicGenerator)  ← not built yet</span>
+    ├── p5_precalc.py           <span class="cm">← P5Generator(TopicGenerator)  ← not built yet</span>
+    ├── c1_limits.py            <span class="cm">← C1Generator(TopicGenerator)  ← not built yet</span>
+    ├── c2_derivatives.py       <span class="cm">← C2Generator(TopicGenerator)  ← not built yet</span>
+    ├── c3_applications.py      <span class="cm">← C3Generator(TopicGenerator)  ← not built yet</span>
+    ├── c4_integrals.py         <span class="cm">← C4Generator(TopicGenerator)  ← not built yet</span>
+    ├── c5_ftc.py               <span class="cm">← C5Generator(TopicGenerator)  ← not built yet</span>
+    ├── l1_vectors.py           <span class="cm">← L1Generator(TopicGenerator)  ← not built yet</span>
+    ├── l2_systems.py           <span class="cm">← L2Generator(TopicGenerator)  ← not built yet</span>
+    ├── l3_matrices.py          <span class="cm">← L3Generator(TopicGenerator)  ← not built yet</span>
+    ├── l4_determinants.py      <span class="cm">← L4Generator(TopicGenerator)  ← not built yet</span>
+    └── l5_eigenvalues.py       <span class="cm">← L5Generator(TopicGenerator)  ← not built yet</span></pre>
+      </div>
+    </section>
+
+    <!-- Summary callout -->
+    <section class="bg-indigo-50 border border-indigo-200 rounded-2xl p-6">
+      <h3 class="font-semibold text-indigo-900 mb-3">The pattern in one sentence</h3>
+      <p class="text-indigo-800 text-sm leading-relaxed">
+        Every generator is a class that inherits <code class="mono text-xs bg-indigo-100 px-1 py-0.5 rounded">TopicGenerator</code>, sets <code class="mono text-xs bg-indigo-100 px-1 py-0.5 rounded">topic_id</code>, implements 6 <code class="mono text-xs bg-indigo-100 px-1 py-0.5 rounded">gen_*(difficulty)</code> methods, and returns a <code class="mono text-xs bg-indigo-100 px-1 py-0.5 rounded">Problem</code> Pydantic model — <strong>same shape every time, regardless of topic or type.</strong>
+      </p>
+      <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="bg-white rounded-lg p-3 border border-indigo-100">
+          <div class="text-xl font-bold text-indigo-700">1</div>
+          <div class="text-xs text-slate-500 mt-0.5">data model<br>(models.py)</div>
+        </div>
+        <div class="bg-white rounded-lg p-3 border border-indigo-100">
+          <div class="text-xl font-bold text-indigo-700">1</div>
+          <div class="text-xs text-slate-500 mt-0.5">abstract base<br>(base.py)</div>
+        </div>
+        <div class="bg-white rounded-lg p-3 border border-indigo-100">
+          <div class="text-xl font-bold text-indigo-700">15</div>
+          <div class="text-xs text-slate-500 mt-0.5">concrete generators<br>(one per topic)</div>
+        </div>
+        <div class="bg-white rounded-lg p-3 border border-indigo-100">
+          <div class="text-xl font-bold text-indigo-700">270</div>
+          <div class="text-xs text-slate-500 mt-0.5">problem variants<br>(6 types × 3 levels × 15)</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 mt-16 py-8 text-center text-xs text-slate-400">
+    Math Training Tool — Generator Design · All 15 generators follow the same contract
+  </footer>
+
+</body>
+</html>
